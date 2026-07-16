@@ -41,18 +41,10 @@ return new class extends Migration
             $table->integer('last_activity')->index();
         });
 
-        Schema::create('branch_user', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('branch_id')->constrained()->cascadeOnDelete();
-            $table->timestamps();
-            $table->unique(['user_id', 'branch_id']);
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('branch_user');
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');
