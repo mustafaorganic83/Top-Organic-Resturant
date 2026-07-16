@@ -117,16 +117,15 @@ return new class extends Migration
         });
 
         Schema::create('coupon_usage', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
             $table->uuid('coupon_id');
-            $table->uuid('order_id');
-            $table->uuid('customer_id')->nullable();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('customer_id')->nullable();
             $table->decimal('discount_amount', 10, 2);
             $table->timestamp('used_at');
-            
+
             $table->foreign('coupon_id')->references('id')->on('coupons')->cascadeOnDelete();
-            $table->foreign('order_id')->references('id')->on('orders')->cascadeOnDelete();
-            
+
             $table->index(['coupon_id', 'customer_id']);
         });
 
