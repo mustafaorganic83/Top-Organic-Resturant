@@ -37,7 +37,7 @@ return new class extends Migration
         // Add locale field to users table if not exists
         if (Schema::hasTable('users') && !Schema::hasColumn('users', 'locale')) {
             Schema::table('users', function (Blueprint $table) {
-                $table->string('locale', 5)->default('ar')->after('role');
+                $table->string('locale', 5)->default('ar');
             });
         }
 
