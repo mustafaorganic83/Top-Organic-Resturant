@@ -31,8 +31,6 @@ return new class extends Migration
             $table->timestamp('recorded_at');
             $table->uuid('recorded_by')->nullable();
             
-            $table->foreign('recipe_id')->references('id')->on('recipes')->cascadeOnDelete();
-            
             $table->index(['recipe_id', 'recorded_at']);
         });
 
@@ -153,8 +151,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->foreign('ingredient_id')->references('id')->on('ingredients')->cascadeOnDelete();
-            $table->foreign('recipe_id')->references('id')->on('recipes')->cascadeOnDelete();
             $table->foreign('menu_item_id')->references('id')->on('menu_items')->cascadeOnDelete();
         });
 
