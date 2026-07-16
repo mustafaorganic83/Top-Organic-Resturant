@@ -99,63 +99,59 @@ return new class extends Migration
 
         // Order Modifications Log
         Schema::create('order_modifications', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('order_id');
+            $table->id();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->enum('type', ['split', 'merge', 'transfer_table', 'transfer_order', 'discount_applied', 'discount_removed', 'item_void', 'order_void', 'payment_refund']);
             $table->text('description');
             $table->json('old_values')->nullable();
             $table->json('new_values')->nullable();
             $table->text('reason')->nullable();
-            $table->uuid('performed_by');
-            $table->uuid('approved_by')->nullable(); // For operations requiring approval
+            $table->unsignedBigInteger('performed_by');
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamps();
-            
-            $table->foreign('order_id')->references('id')->on('orders')->cascadeOnDelete();
-            
+
             $table->index(['order_id', 'created_at']);
             $table->index(['type', 'performed_by']);
         });
 
         // Refunds
         Schema::create('refunds', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->uuid('tenant_id');
-            $table->uuid('order_id');
-            $table->uuid('payment_id')->nullable(); // Which payment to refund
-            
+            $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->unsignedBigInteger('payment_id')->nullable();
+
             // Refund Info
             $table->string('refund_number')->unique();
             $table->enum('type', ['full', 'partial', 'item'])->default('full');
             $table->decimal('amount', 12, 2);
             $table->string('currency', 3)->default('IQD');
-            
+
             // Refund Method
             $table->enum('method', ['cash', 'card', 'online', 'gift_card', 'original_method'])->default('original_method');
             $table->string('reference')->nullable();
-            
+
             // Items (for partial refunds)
-            $table->json('refunded_items')->nullable(); // [{order_item_id, quantity, amount}, ...]
-            
+            $table->json('refunded_items')->nullable();
+
             // Reason
             $table->text('reason')->nullable();
             $table->enum('reason_category', ['customer_request', 'wrong_order', 'quality_issue', 'cancelled', 'other'])->nullable();
-            
+
             // Approval
             $table->enum('status', ['pending', 'approved', 'rejected', 'completed'])->default('pending');
-            $table->uuid('approved_by')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();
-            
+
             // Processing
-            $table->uuid('processed_by')->nullable();
+            $table->unsignedBigInteger('processed_by')->nullable();
             $table->timestamp('processed_at')->nullable();
             $table->text('processing_notes')->nullable();
-            
+
             $table->timestamps();
-            $table->uuid('created_by');
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->softDeletes();
-            
-            $table->foreign('order_id')->references('id')->on('orders')->cascadeOnDelete();
-            
+
             $table->index(['order_id']);
             $table->index(['status', 'created_at']);
         });
