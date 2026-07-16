@@ -1,0 +1,184 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // Leave Types
+        Schema::create('leave_types', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            $table->string('code', 50)->unique();
+            
+            // Allocation
+            $table->integer('days_per_year')->nullable(); // null = unlimited
+            $table->boolean('is_paid')->default(true);
+            $table->decimal('pay_percentage', 5, 2)->default(100); // 100% = full pay
+            
+            // Rules
+            $table->integer('min_days_notice')->default(0); // Days notice required
+            $table->integer('max_consecutive_days')->nullable();
+            $table->boolean('requires_approval')->default(true);
+            $table->boolean('requires_document')->default(false);
+            $table->boolean('can_carry_forward')->default(false);
+            $table->integer('max_carry_forward_days')->nullable();
+            
+            // Accrual
+            $table->string('accrual_type')->default('yearly'); // yearly, monthly, none
+            $table->boolean('accrues_during_probation')->default(false);
+            
+            // Iraqi Labor Law Types
+            // annual: 30 days/year
+            // sick: 14 days/year
+            // maternity: 72 days
+            // paternity: 3 days
+            // hajj: 30 days (once in employment)
+            // study: as needed
+            // unpaid: unlimited
+            
+            $table->string('color')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->json('metadata')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'is_active']);
+        });
+
+        // Employee Leave Balances
+        Schema::create('employee_leave_balances', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('employee_id');
+            $table->uuid('leave_type_id');
+            $table->integer('year');
+            
+            $table->decimal('allocated_days', 5, 2)->default(0);
+            $table->decimal('used_days', 5, 2)->default(0);
+            $table->decimal('pending_days', 5, 2)->default(0); // Requested but not approved
+            $table->decimal('available_days', 5, 2)->default(0);
+            $table->decimal('carried_forward_days', 5, 2)->default(0);
+            $table->decimal('expired_days', 5, 2)->default(0);
+            
+            $table->timestamps();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('leave_type_id')->references('id')->on('leave_types')->onDelete('cascade');
+            
+            $table->unique(['employee_id', 'leave_type_id', 'year']);
+            $table->index(['employee_id', 'year']);
+        });
+
+        // Leave Requests
+        Schema::create('leave_requests', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('employee_id');
+            $table->uuid('leave_type_id');
+            
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->decimal('total_days', 5, 2); // Can be 0.5 for half-day
+            $table->decimal('working_days', 5, 2); // Excludes weekends/holidays
+            
+            $table->text('reason');
+            $table->string('contact_during_leave')->nullable();
+            $table->string('document_url')->nullable(); // Medical certificate, etc.
+            
+            // Approval Workflow
+            $table->string('status')->default('pending'); // pending, approved, rejected, cancelled
+            $table->uuid('reviewed_by')->nullable();
+            $table->timestamp('reviewed_at')->nullable();
+            $table->text('review_notes')->nullable();
+            
+            // Delegation
+            $table->uuid('delegate_to')->nullable(); // Employee covering duties
+            $table->text('delegation_notes')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('leave_type_id')->references('id')->on('leave_types')->onDelete('cascade');
+            $table->foreign('reviewed_by')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('delegate_to')->references('id')->on('employees')->onDelete('set null');
+            
+            $table->index(['employee_id', 'start_date', 'end_date']);
+            $table->index(['tenant_id', 'status']);
+        });
+
+        // Holidays Calendar
+        Schema::create('holidays', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id')->nullable(); // null = applies to all
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->date('date');
+            $table->boolean('is_recurring')->default(false); // Annual
+            $table->string('type')->default('public'); // public, religious, national
+            $table->boolean('is_paid')->default(true);
+            $table->text('description')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'date']);
+        });
+
+        // Overtime Requests
+        Schema::create('overtime_requests', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('employee_id');
+            $table->uuid('approved_by')->nullable();
+            
+            $table->date('overtime_date');
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->integer('duration_minutes');
+            $table->decimal('overtime_hours', 5, 2);
+            
+            $table->string('overtime_type')->default('regular'); // regular, weekend, holiday
+            $table->decimal('multiplier', 3, 2)->default(1.5); // 1.5x for regular OT
+            $table->text('reason');
+            
+            $table->string('status')->default('pending'); // pending, approved, rejected
+            $table->timestamp('reviewed_at')->nullable();
+            $table->text('review_notes')->nullable();
+            
+            $table->timestamps();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
+            
+            $table->index(['employee_id', 'overtime_date']);
+            $table->index(['tenant_id', 'status']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('overtime_requests');
+        Schema::dropIfExists('holidays');
+        Schema::dropIfExists('leave_requests');
+        Schema::dropIfExists('employee_leave_balances');
+        Schema::dropIfExists('leave_types');
+    }
+};

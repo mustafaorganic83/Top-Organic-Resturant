@@ -1,0 +1,593 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     * 
+     * Procurement Module - Complete Database Schema
+     * 
+     * Tables:
+     * 1. suppliers - Vendor/supplier master data
+     * 2. supplier_contacts - Contact persons for suppliers
+     * 3. supplier_evaluations - Performance ratings and reviews
+     * 4. supplier_contracts - Contract terms and conditions
+     * 5. rfqs (Request for Quotations) - RFQ requests
+     * 6. rfq_items - Line items in RFQ
+     * 7. quotations - Supplier quotations/bids
+     * 8. quotation_items - Line items in quotations
+     * 9. purchase_requests - Internal purchase requests
+     * 10. purchase_request_items - Items in purchase requests
+     * 11. purchase_orders - Approved purchase orders
+     * 12. purchase_order_items - Line items in PO
+     * 13. goods_receipts - Receiving documentation
+     * 14. goods_receipt_items - Received items with inspection
+     * 15. payment_schedules - Payment terms and schedules
+     */
+    public function up(): void
+    {
+        // ============================================
+        // 1. SUPPLIERS
+        // ============================================
+        Schema::create('suppliers', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('restaurant_id')->nullable()->index();
+            
+            // Basic Information
+            $table->string('supplier_code', 50)->unique();
+            $table->string('name');
+            $table->json('name_localized')->nullable(); // {"ar": "اسم المورد", "en": "Supplier Name"}
+            $table->string('legal_name')->nullable();
+            $table->string('tax_number', 50)->nullable();
+            $table->string('commercial_registration', 50)->nullable();
+            
+            // Contact Information
+            $table->string('email')->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('mobile', 20)->nullable();
+            $table->string('fax', 20)->nullable();
+            $table->string('website')->nullable();
+            
+            // Address
+            $table->text('address')->nullable();
+            $table->string('city', 100)->nullable();
+            $table->string('state', 100)->nullable();
+            $table->string('country', 2)->default('IQ'); // ISO country code
+            $table->string('postal_code', 20)->nullable();
+            
+            // Business Details
+            $table->enum('supplier_type', ['manufacturer', 'distributor', 'wholesaler', 'retailer', 'service_provider'])->default('distributor');
+            $table->json('supply_categories')->nullable(); // Array of categories they supply
+            $table->enum('payment_terms', ['cash', 'credit_7', 'credit_15', 'credit_30', 'credit_60', 'credit_90', 'custom'])->default('credit_30');
+            $table->integer('credit_limit')->default(0); // In IQD
+            $table->integer('credit_days')->default(30);
+            $table->decimal('discount_percentage', 5, 2)->default(0);
+            
+            // Banking
+            $table->string('bank_name')->nullable();
+            $table->string('bank_account_number')->nullable();
+            $table->string('bank_account_name')->nullable();
+            $table->string('iban', 34)->nullable();
+            $table->string('swift_code', 11)->nullable();
+            
+            // Rating & Status
+            $table->enum('rating', ['A', 'B', 'C', 'D', 'F'])->nullable();
+            $table->decimal('performance_score', 5, 2)->default(0); // 0-100
+            $table->enum('status', ['active', 'inactive', 'blacklisted', 'pending_approval'])->default('active');
+            $table->text('blacklist_reason')->nullable();
+            
+            // Documents
+            $table->json('documents')->nullable(); // Tax cert, CR, license URLs
+            $table->date('contract_start_date')->nullable();
+            $table->date('contract_end_date')->nullable();
+            
+            // Metadata
+            $table->text('notes')->nullable();
+            $table->json('tags')->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'status']);
+            $table->index(['tenant_id', 'supplier_type']);
+        });
+
+        // ============================================
+        // 2. SUPPLIER CONTACTS
+        // ============================================
+        Schema::create('supplier_contacts', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('supplier_id')->index();
+            
+            $table->string('name');
+            $table->string('position')->nullable();
+            $table->string('department')->nullable();
+            $table->string('email')->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('mobile', 20)->nullable();
+            $table->boolean('is_primary')->default(false);
+            $table->boolean('is_active')->default(true);
+            $table->text('notes')->nullable();
+            
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 3. SUPPLIER EVALUATIONS
+        // ============================================
+        Schema::create('supplier_evaluations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('supplier_id')->index();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('restaurant_id')->nullable();
+            
+            $table->date('evaluation_date');
+            $table->string('evaluation_period'); // e.g., "Q1 2024", "2024"
+            
+            // Evaluation Criteria (1-10 scale)
+            $table->integer('quality_score')->nullable(); // Product quality
+            $table->integer('delivery_score')->nullable(); // On-time delivery
+            $table->integer('pricing_score')->nullable(); // Competitive pricing
+            $table->integer('service_score')->nullable(); // Customer service
+            $table->integer('compliance_score')->nullable(); // Terms compliance
+            $table->decimal('overall_score', 5, 2)->nullable(); // Weighted average
+            
+            // Statistics
+            $table->integer('total_orders')->default(0);
+            $table->integer('on_time_deliveries')->default(0);
+            $table->integer('quality_issues')->default(0);
+            $table->decimal('rejection_rate', 5, 2)->default(0);
+            
+            $table->text('comments')->nullable();
+            $table->enum('recommendation', ['highly_recommended', 'recommended', 'acceptable', 'not_recommended'])->nullable();
+            
+            $table->uuid('evaluated_by')->nullable();
+            $table->timestamps();
+            
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 4. SUPPLIER CONTRACTS
+        // ============================================
+        Schema::create('supplier_contracts', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('supplier_id')->index();
+            $table->uuid('tenant_id')->index();
+            
+            $table->string('contract_number', 50)->unique();
+            $table->string('contract_type'); // supply_agreement, service_contract, etc.
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->integer('duration_months')->nullable();
+            $table->boolean('auto_renew')->default(false);
+            
+            $table->decimal('contract_value', 15, 2)->nullable(); // Total IQD
+            $table->json('terms_and_conditions')->nullable();
+            $table->json('payment_terms')->nullable();
+            $table->json('delivery_terms')->nullable();
+            
+            $table->string('document_url')->nullable();
+            $table->enum('status', ['draft', 'active', 'expired', 'terminated', 'renewed'])->default('draft');
+            $table->date('signed_date')->nullable();
+            
+            $table->text('notes')->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 5. RFQs (Request for Quotations)
+        // ============================================
+        Schema::create('rfqs', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('restaurant_id')->nullable();
+            $table->uuid('branch_id')->nullable();
+
+            $table->string('rfq_number', 50)->unique();
+            $table->string('title');
+            $table->text('description')->nullable();
+
+            $table->date('issue_date');
+            $table->date('submission_deadline');
+            $table->dateTime('opened_at')->nullable();
+
+            $table->enum('status', ['draft', 'issued', 'in_review', 'awarded', 'cancelled'])->default('draft');
+            $table->json('invited_suppliers')->nullable(); // Array of supplier IDs
+            $table->integer('quotations_received')->default(0);
+
+            $table->uuid('created_by')->nullable();
+            $table->uuid('awarded_to_supplier_id')->nullable();
+            $table->text('cancellation_reason')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'status']);
+        });
+
+        Schema::create('rfq_items', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('rfq_id')->index();
+            $table->uuid('inventory_item_id')->nullable(); // Link to inventory
+
+            $table->string('item_name');
+            $table->text('description')->nullable();
+            $table->string('specification')->nullable();
+            $table->decimal('quantity', 15, 3);
+            $table->string('unit', 20); // kg, liter, piece, etc.
+            $table->date('required_by_date')->nullable();
+
+            $table->decimal('estimated_unit_price', 15, 2)->nullable();
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+
+            $table->foreign('rfq_id')->references('id')->on('rfqs')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 6. QUOTATIONS (Supplier Bids)
+        // ============================================
+        Schema::create('quotations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('rfq_id')->index();
+            $table->uuid('supplier_id')->index();
+            $table->uuid('tenant_id')->index();
+
+            $table->string('quotation_number', 50)->unique();
+            $table->date('submission_date');
+            $table->date('valid_until');
+
+            $table->decimal('total_amount', 15, 2)->default(0);
+            $table->string('currency', 3)->default('IQD');
+            $table->decimal('tax_percentage', 5, 2)->default(0);
+            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('discount_percentage', 5, 2)->default(0);
+            $table->decimal('discount_amount', 15, 2)->default(0);
+            $table->decimal('grand_total', 15, 2)->default(0);
+
+            $table->integer('delivery_days')->nullable();
+            $table->string('payment_terms')->nullable();
+            $table->text('terms_and_conditions')->nullable();
+
+            $table->enum('status', ['submitted', 'under_review', 'accepted', 'rejected', 'withdrawn'])->default('submitted');
+            $table->integer('rank')->nullable(); // Comparison rank
+            $table->decimal('evaluation_score', 5, 2)->nullable();
+
+            $table->string('document_url')->nullable();
+            $table->text('notes')->nullable();
+            $table->text('rejection_reason')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('rfq_id')->references('id')->on('rfqs')->onDelete('cascade');
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('cascade');
+            $table->unique(['rfq_id', 'supplier_id']);
+        });
+
+        Schema::create('quotation_items', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('quotation_id')->index();
+            $table->uuid('rfq_item_id')->index();
+
+            $table->decimal('unit_price', 15, 2);
+            $table->decimal('quantity', 15, 3);
+            $table->string('unit', 20);
+            $table->decimal('subtotal', 15, 2);
+
+            $table->text('notes')->nullable();
+            $table->string('brand')->nullable();
+            $table->string('model')->nullable();
+            $table->integer('warranty_months')->nullable();
+
+            $table->timestamps();
+
+            $table->foreign('quotation_id')->references('id')->on('quotations')->onDelete('cascade');
+            $table->foreign('rfq_item_id')->references('id')->on('rfq_items')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 7. PURCHASE REQUESTS
+        // ============================================
+        Schema::create('purchase_requests', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('restaurant_id')->nullable();
+            $table->uuid('branch_id')->nullable();
+
+            $table->string('pr_number', 50)->unique();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->date('requested_date');
+            $table->date('required_by_date')->nullable();
+
+            $table->enum('priority', ['low', 'normal', 'high', 'urgent'])->default('normal');
+            $table->enum('request_type', ['stock_replenishment', 'new_item', 'capital_expense', 'service'])->default('stock_replenishment');
+
+            $table->uuid('requested_by')->nullable();
+            $table->uuid('department_id')->nullable();
+
+            // Approval Workflow
+            $table->enum('status', ['draft', 'pending_approval', 'approved', 'rejected', 'cancelled'])->default('draft');
+            $table->uuid('approved_by')->nullable();
+            $table->dateTime('approved_at')->nullable();
+            $table->text('approval_notes')->nullable();
+            $table->text('rejection_reason')->nullable();
+
+            $table->decimal('estimated_total', 15, 2)->default(0);
+            $table->string('budget_code')->nullable();
+
+            $table->uuid('converted_to_po_id')->nullable(); // Link to PO
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'status']);
+        });
+
+        Schema::create('purchase_request_items', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('purchase_request_id')->index();
+            $table->uuid('inventory_item_id')->nullable();
+
+            $table->string('item_name');
+            $table->text('description')->nullable();
+            $table->string('specification')->nullable();
+            $table->decimal('quantity', 15, 3);
+            $table->string('unit', 20);
+            $table->decimal('estimated_unit_price', 15, 2)->nullable();
+            $table->decimal('estimated_total', 15, 2)->nullable();
+
+            $table->text('justification')->nullable();
+
+            $table->timestamps();
+
+            $table->foreign('purchase_request_id')->references('id')->on('purchase_requests')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 8. PURCHASE ORDERS
+        // ============================================
+        Schema::create('purchase_orders', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('restaurant_id')->nullable();
+            $table->uuid('branch_id')->nullable();
+            $table->uuid('supplier_id')->index();
+
+            $table->string('po_number', 50)->unique();
+            $table->date('po_date');
+            $table->date('delivery_date')->nullable();
+            $table->string('delivery_address')->nullable();
+
+            $table->uuid('purchase_request_id')->nullable();
+            $table->uuid('rfq_id')->nullable();
+            $table->uuid('quotation_id')->nullable();
+
+            // Financial
+            $table->decimal('subtotal', 15, 2)->default(0);
+            $table->decimal('tax_percentage', 5, 2)->default(0);
+            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('discount_percentage', 5, 2)->default(0);
+            $table->decimal('discount_amount', 15, 2)->default(0);
+            $table->decimal('shipping_cost', 15, 2)->default(0);
+            $table->decimal('total_amount', 15, 2)->default(0);
+            $table->string('currency', 3)->default('IQD');
+
+            // Terms
+            $table->string('payment_terms')->nullable();
+            $table->integer('payment_days')->nullable();
+            $table->text('delivery_terms')->nullable();
+            $table->text('terms_and_conditions')->nullable();
+
+            // Status & Tracking
+            $table->enum('status', ['draft', 'pending_approval', 'approved', 'sent', 'acknowledged', 'partially_received', 'received', 'closed', 'cancelled'])->default('draft');
+            $table->uuid('approved_by')->nullable();
+            $table->dateTime('approved_at')->nullable();
+            $table->dateTime('sent_to_supplier_at')->nullable();
+
+            // Receiving Tracking
+            $table->integer('items_count')->default(0);
+            $table->integer('received_items_count')->default(0);
+            $table->decimal('received_percentage', 5, 2)->default(0);
+
+            $table->uuid('created_by')->nullable();
+            $table->text('notes')->nullable();
+            $table->text('internal_notes')->nullable();
+            $table->text('cancellation_reason')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('restrict');
+            $table->index(['tenant_id', 'status']);
+            $table->index(['supplier_id', 'status']);
+        });
+
+        Schema::create('purchase_order_items', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('purchase_order_id')->index();
+            $table->uuid('inventory_item_id')->nullable();
+            $table->uuid('purchase_request_item_id')->nullable();
+
+            $table->string('item_name');
+            $table->text('description')->nullable();
+            $table->string('sku')->nullable();
+
+            $table->decimal('quantity', 15, 3);
+            $table->string('unit', 20);
+            $table->decimal('unit_price', 15, 2);
+            $table->decimal('subtotal', 15, 2);
+
+            $table->decimal('tax_percentage', 5, 2)->default(0);
+            $table->decimal('tax_amount', 15, 2)->default(0);
+            $table->decimal('total', 15, 2);
+
+            // Receiving Tracking
+            $table->decimal('received_quantity', 15, 3)->default(0);
+            $table->decimal('accepted_quantity', 15, 3)->default(0);
+            $table->decimal('rejected_quantity', 15, 3)->default(0);
+            $table->enum('receiving_status', ['pending', 'partially_received', 'fully_received'])->default('pending');
+
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+
+            $table->foreign('purchase_order_id')->references('id')->on('purchase_orders')->onDelete('cascade');
+        });
+
+        // ============================================
+        // 9. GOODS RECEIPTS (Receiving)
+        // ============================================
+        Schema::create('goods_receipts', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('branch_id')->nullable();
+            $table->uuid('purchase_order_id')->index();
+            $table->uuid('supplier_id')->index();
+
+            $table->string('grn_number', 50)->unique(); // Goods Receipt Note number
+            $table->dateTime('received_date');
+            $table->string('delivery_note_number')->nullable();
+            $table->string('vehicle_number')->nullable();
+            $table->string('driver_name')->nullable();
+
+            $table->uuid('received_by')->nullable(); // User who received
+            $table->uuid('inspected_by')->nullable(); // QC inspector
+
+            $table->enum('status', ['draft', 'inspecting', 'accepted', 'partially_accepted', 'rejected'])->default('draft');
+            $table->enum('inspection_status', ['pending', 'in_progress', 'passed', 'failed'])->default('pending');
+
+            $table->text('inspection_notes')->nullable();
+            $table->text('rejection_reason')->nullable();
+            $table->json('quality_checks')->nullable(); // Checklist results
+
+            $table->boolean('invoice_received')->default(false);
+            $table->string('invoice_number')->nullable();
+            $table->decimal('invoice_amount', 15, 2)->nullable();
+
+            $table->text('notes')->nullable();
+            $table->json('photos')->nullable(); // Inspection photos
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('purchase_order_id')->references('id')->on('purchase_orders')->onDelete('restrict');
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('restrict');
+            $table->index(['tenant_id', 'status']);
+        });
+
+        Schema::create('goods_receipt_items', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('goods_receipt_id')->index();
+            $table->uuid('purchase_order_item_id')->index();
+            $table->uuid('inventory_item_id')->nullable();
+
+            $table->string('item_name');
+            $table->decimal('ordered_quantity', 15, 3);
+            $table->decimal('received_quantity', 15, 3);
+            $table->decimal('accepted_quantity', 15, 3)->default(0);
+            $table->decimal('rejected_quantity', 15, 3)->default(0);
+            $table->string('unit', 20);
+
+            $table->enum('condition', ['excellent', 'good', 'acceptable', 'damaged', 'expired'])->default('good');
+            $table->date('expiry_date')->nullable();
+            $table->string('batch_number')->nullable();
+            $table->string('lot_number')->nullable();
+
+            $table->text('inspection_notes')->nullable();
+            $table->json('quality_issues')->nullable(); // Array of issues found
+            $table->text('rejection_reason')->nullable();
+
+            $table->boolean('added_to_inventory')->default(false);
+            $table->uuid('inventory_transaction_id')->nullable();
+
+            $table->timestamps();
+
+            $table->foreign('goods_receipt_id')->references('id')->on('goods_receipts')->onDelete('cascade');
+            $table->foreign('purchase_order_item_id')->references('id')->on('purchase_order_items')->onDelete('restrict');
+        });
+
+        // ============================================
+        // 10. PAYMENT SCHEDULES
+        // ============================================
+        Schema::create('payment_schedules', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('purchase_order_id')->index();
+            $table->uuid('supplier_id')->index();
+
+            $table->string('schedule_number', 50)->unique();
+            $table->integer('installment_number')->default(1);
+            $table->integer('total_installments')->default(1);
+
+            $table->decimal('amount', 15, 2);
+            $table->string('currency', 3)->default('IQD');
+            $table->date('due_date');
+            $table->text('description')->nullable();
+
+            $table->enum('status', ['pending', 'partially_paid', 'paid', 'overdue', 'cancelled'])->default('pending');
+            $table->decimal('paid_amount', 15, 2)->default(0);
+            $table->decimal('remaining_amount', 15, 2)->default(0);
+
+            $table->uuid('payment_id')->nullable(); // Link to actual payment
+            $table->date('paid_date')->nullable();
+            $table->string('payment_method')->nullable();
+            $table->string('payment_reference')->nullable();
+
+            $table->text('notes')->nullable();
+
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->foreign('purchase_order_id')->references('id')->on('purchase_orders')->onDelete('cascade');
+            $table->foreign('supplier_id')->references('id')->on('suppliers')->onDelete('restrict');
+            $table->index(['tenant_id', 'status']);
+            $table->index(['due_date', 'status']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('payment_schedules');
+        Schema::dropIfExists('goods_receipt_items');
+        Schema::dropIfExists('goods_receipts');
+        Schema::dropIfExists('purchase_order_items');
+        Schema::dropIfExists('purchase_orders');
+        Schema::dropIfExists('purchase_request_items');
+        Schema::dropIfExists('purchase_requests');
+        Schema::dropIfExists('quotation_items');
+        Schema::dropIfExists('quotations');
+        Schema::dropIfExists('rfq_items');
+        Schema::dropIfExists('rfqs');
+        Schema::dropIfExists('supplier_contracts');
+        Schema::dropIfExists('supplier_evaluations');
+        Schema::dropIfExists('supplier_contacts');
+        Schema::dropIfExists('suppliers');
+    }
+};

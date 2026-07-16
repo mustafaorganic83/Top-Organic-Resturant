@@ -1,0 +1,376 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // ============================================
+        // FLOOR PLANS & AREAS
+        // ============================================
+        
+        Schema::create('floor_plans', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id');
+            
+            // Floor Info
+            $table->string('name'); // "Ground Floor", "First Floor", "Rooftop"
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            $table->integer('floor_number')->default(0); // 0=Ground, 1=First, -1=Basement
+            
+            // Dimensions (for designer)
+            $table->integer('width')->default(1000); // pixels or units
+            $table->integer('height')->default(800);
+            $table->string('background_image')->nullable();
+            $table->json('grid_settings')->nullable(); // {snap: true, size: 50}
+            
+            // Configuration
+            $table->json('design_data')->nullable(); // Complete floor plan JSON
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            
+            // Audit
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->softDeletes();
+            
+            $table->index(['branch_id', 'is_active']);
+            $table->index(['floor_number']);
+        });
+
+        Schema::create('table_areas', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id');
+            $table->uuid('floor_plan_id');
+            
+            // Area Info
+            $table->string('name'); // "Indoor", "Outdoor", "VIP", "Private Room"
+            $table->string('name_en')->nullable();
+            $table->enum('type', ['indoor', 'outdoor', 'vip', 'private', 'bar', 'lounge', 'terrace', 'garden'])->default('indoor');
+            $table->text('description')->nullable();
+            
+            // Features
+            $table->boolean('smoking_allowed')->default(false);
+            $table->boolean('requires_reservation')->default(false);
+            $table->boolean('is_premium')->default(false);
+            $table->decimal('minimum_spend', 10, 2)->nullable();
+            $table->decimal('area_charge', 10, 2)->nullable(); // Extra charge for VIP/Private
+            
+            // Capacity
+            $table->integer('max_capacity')->nullable();
+            $table->integer('total_tables')->default(0);
+            $table->integer('total_seats')->default(0);
+            
+            // Visual Design
+            $table->json('position')->nullable(); // {x, y, width, height} on floor plan
+            $table->string('color')->nullable(); // Hex color for UI
+            $table->string('icon')->nullable();
+            
+            // Status
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            
+            // Audit
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->softDeletes();
+            
+            $table->foreign('floor_plan_id')->references('id')->on('floor_plans')->cascadeOnDelete();
+            
+            $table->index(['branch_id', 'type', 'is_active']);
+            $table->index(['floor_plan_id']);
+        });
+
+        // ============================================
+        // TABLES
+        // ============================================
+        
+        Schema::create('restaurant_tables', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id');
+            $table->uuid('floor_plan_id');
+            $table->uuid('area_id');
+            
+            // Table Info
+            $table->string('table_number')->unique(); // "T-101", "VIP-01"
+            $table->string('name')->nullable(); // "Window Table", "Corner Booth"
+            $table->string('name_en')->nullable();
+            $table->enum('shape', ['square', 'rectangle', 'circle', 'oval', 'custom'])->default('square');
+            
+            // Capacity
+            $table->integer('min_capacity')->default(1);
+            $table->integer('max_capacity')->default(4);
+            $table->integer('optimal_capacity')->default(2); // Recommended seats
+            
+            // Features
+            $table->boolean('is_combinable')->default(false); // Can join with others
+            $table->json('combinable_with')->nullable(); // Array of table IDs
+            $table->boolean('has_power_outlet')->default(false);
+            $table->boolean('has_window_view')->default(false);
+            $table->boolean('is_accessible')->default(true); // Wheelchair accessible
+            $table->boolean('is_high_chair_available')->default(false);
+            
+            // Position on Floor Plan
+            $table->json('position')->nullable(); // {x, y, width, height, rotation}
+            $table->integer('x_position')->nullable();
+            $table->integer('y_position')->nullable();
+            $table->integer('width')->default(100);
+            $table->integer('height')->default(100);
+            $table->integer('rotation')->default(0); // degrees
+            
+            // Status
+            $table->enum('status', ['available', 'occupied', 'reserved', 'cleaning', 'maintenance', 'blocked'])->default('available');
+            $table->timestamp('status_changed_at')->nullable();
+            $table->uuid('current_order_id')->nullable();
+            $table->uuid('current_reservation_id')->nullable();
+            
+            // Preferences
+            $table->integer('priority')->default(0); // For auto-assignment
+            $table->json('tags')->nullable(); // ["quiet", "romantic", "family-friendly"]
+            
+            // Configuration
+            $table->boolean('is_active')->default(true);
+            $table->integer('sort_order')->default(0);
+            $table->text('notes')->nullable();
+            
+            // Audit
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->softDeletes();
+            
+            $table->foreign('floor_plan_id')->references('id')->on('floor_plans')->cascadeOnDelete();
+            $table->foreign('area_id')->references('id')->on('table_areas')->cascadeOnDelete();
+            
+            $table->index(['branch_id', 'status', 'is_active']);
+            $table->index(['area_id', 'status']);
+            $table->index(['table_number']);
+        });
+
+        // ============================================
+        // TABLE STATUS HISTORY
+        // ============================================
+
+        Schema::create('table_status_history', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('table_id');
+            $table->enum('old_status', ['available', 'occupied', 'reserved', 'cleaning', 'maintenance', 'blocked']);
+            $table->enum('new_status', ['available', 'occupied', 'reserved', 'cleaning', 'maintenance', 'blocked']);
+            $table->text('reason')->nullable();
+            $table->uuid('changed_by');
+            $table->timestamp('changed_at');
+            $table->json('metadata')->nullable(); // order_id, reservation_id, etc.
+
+            $table->foreign('table_id')->references('id')->on('restaurant_tables')->cascadeOnDelete();
+
+            $table->index(['table_id', 'changed_at']);
+        });
+
+        // ============================================
+        // RESERVATIONS
+        // ============================================
+
+        Schema::create('reservations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id');
+
+            // Reservation Number
+            $table->string('reservation_number')->unique();
+            $table->string('confirmation_code')->unique(); // 6-digit code
+
+            // Customer Info
+            $table->uuid('customer_id')->nullable();
+            $table->string('customer_name');
+            $table->string('customer_phone');
+            $table->string('customer_email')->nullable();
+
+            // Reservation Details
+            $table->date('reservation_date');
+            $table->time('reservation_time');
+            $table->dateTime('reservation_datetime'); // Combined for easier queries
+            $table->integer('party_size'); // Number of guests
+            $table->integer('duration_minutes')->default(120); // Expected duration
+
+            // Table Assignment
+            $table->uuid('assigned_table_id')->nullable();
+            $table->json('assigned_tables')->nullable(); // Multiple tables for large groups
+            $table->uuid('area_id')->nullable(); // Preferred area
+            $table->enum('area_preference', ['indoor', 'outdoor', 'vip', 'private', 'any'])->default('any');
+
+            // Source
+            $table->enum('source', ['walk_in', 'phone', 'online', 'website', 'app', 'whatsapp', 'call_center', 'third_party'])->default('phone');
+            $table->string('source_platform')->nullable(); // "Talabat", "Google", etc.
+            $table->string('booking_url')->nullable();
+
+            // Status
+            $table->enum('status', ['pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show'])->default('pending');
+            $table->timestamp('confirmed_at')->nullable();
+            $table->timestamp('seated_at')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamp('cancelled_at')->nullable();
+            $table->uuid('cancelled_by')->nullable();
+            $table->text('cancellation_reason')->nullable();
+
+            // Preferences & Special Requests
+            $table->text('special_requests')->nullable();
+            $table->json('preferences')->nullable(); // {window: true, quiet: true, etc.}
+            $table->boolean('is_birthday')->default(false);
+            $table->boolean('is_anniversary')->default(false);
+            $table->string('occasion')->nullable();
+            $table->text('dietary_requirements')->nullable();
+
+            // Deposit & Payment
+            $table->boolean('requires_deposit')->default(false);
+            $table->decimal('deposit_amount', 10, 2)->nullable();
+            $table->enum('deposit_status', ['pending', 'paid', 'refunded'])->nullable();
+            $table->decimal('minimum_spend', 10, 2)->nullable();
+
+            // Notifications
+            $table->boolean('sms_sent')->default(false);
+            $table->timestamp('sms_sent_at')->nullable();
+            $table->boolean('email_sent')->default(false);
+            $table->timestamp('email_sent_at')->nullable();
+            $table->boolean('whatsapp_sent')->default(false);
+            $table->timestamp('whatsapp_sent_at')->nullable();
+            $table->boolean('reminder_sent')->default(false);
+            $table->timestamp('reminder_sent_at')->nullable();
+
+            // Auto-Assignment
+            $table->boolean('auto_assigned')->default(false);
+            $table->timestamp('assigned_at')->nullable();
+            $table->uuid('assigned_by')->nullable();
+
+            // Notes
+            $table->text('notes')->nullable();
+            $table->text('internal_notes')->nullable();
+
+            // Audit
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->softDeletes();
+
+            $table->foreign('assigned_table_id')->references('id')->on('restaurant_tables')->nullOnDelete();
+            $table->foreign('area_id')->references('id')->on('table_areas')->nullOnDelete();
+
+            $table->index(['branch_id', 'reservation_date', 'status']);
+            $table->index(['reservation_datetime', 'status']);
+            $table->index(['customer_phone']);
+            $table->index(['confirmation_code']);
+            $table->index(['status', 'reservation_date']);
+        });
+
+        // ============================================
+        // WAITING LIST
+        // ============================================
+
+        Schema::create('waiting_list', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id');
+
+            // Queue Info
+            $table->string('queue_number')->unique();
+            $table->integer('position')->default(1); // Position in queue
+
+            // Customer Info
+            $table->uuid('customer_id')->nullable();
+            $table->string('customer_name');
+            $table->string('customer_phone');
+
+            // Party Details
+            $table->integer('party_size');
+            $table->enum('area_preference', ['indoor', 'outdoor', 'vip', 'any'])->default('any');
+            $table->text('special_requests')->nullable();
+
+            // Timing
+            $table->timestamp('joined_at');
+            $table->integer('estimated_wait_minutes')->nullable();
+            $table->timestamp('estimated_ready_at')->nullable();
+            $table->timestamp('notified_at')->nullable();
+            $table->timestamp('seated_at')->nullable();
+
+            // Status
+            $table->enum('status', ['waiting', 'ready', 'notified', 'seated', 'cancelled', 'no_show'])->default('waiting');
+            $table->timestamp('status_changed_at')->nullable();
+
+            // Table Assignment
+            $table->uuid('assigned_table_id')->nullable();
+            $table->uuid('assigned_by')->nullable();
+
+            // Notifications
+            $table->boolean('sms_sent')->default(false);
+            $table->boolean('called')->default(false);
+            $table->integer('call_attempts')->default(0);
+            $table->timestamp('last_call_at')->nullable();
+
+            // Notes
+            $table->text('notes')->nullable();
+
+            // Audit
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->softDeletes();
+
+            $table->foreign('assigned_table_id')->references('id')->on('restaurant_tables')->nullOnDelete();
+
+            $table->index(['branch_id', 'status', 'joined_at']);
+            $table->index(['position', 'status']);
+            $table->index(['customer_phone']);
+        });
+
+        // ============================================
+        // RESERVATION NOTIFICATIONS
+        // ============================================
+
+        Schema::create('reservation_notifications', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('reservation_id')->nullable();
+            $table->uuid('waiting_list_id')->nullable();
+
+            $table->enum('type', ['confirmation', 'reminder', 'cancellation', 'modification', 'ready', 'follow_up']);
+            $table->enum('channel', ['sms', 'email', 'whatsapp', 'push']);
+            $table->string('recipient');
+            $table->text('message');
+
+            $table->enum('status', ['pending', 'sent', 'delivered', 'failed', 'bounced']);
+            $table->timestamp('sent_at')->nullable();
+            $table->timestamp('delivered_at')->nullable();
+            $table->text('error_message')->nullable();
+
+            $table->json('metadata')->nullable();
+            $table->timestamps();
+
+            $table->foreign('reservation_id')->references('id')->on('reservations')->cascadeOnDelete();
+            $table->foreign('waiting_list_id')->references('id')->on('waiting_list')->cascadeOnDelete();
+
+            $table->index(['reservation_id', 'type']);
+            $table->index(['status', 'sent_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reservation_notifications');
+        Schema::dropIfExists('waiting_list');
+        Schema::dropIfExists('reservations');
+        Schema::dropIfExists('table_status_history');
+        Schema::dropIfExists('restaurant_tables');
+        Schema::dropIfExists('table_areas');
+        Schema::dropIfExists('floor_plans');
+    }
+};

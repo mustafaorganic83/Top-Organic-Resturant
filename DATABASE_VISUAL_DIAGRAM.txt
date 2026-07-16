@@ -1,0 +1,302 @@
+================================================================================
+  RESTAURANT ERP - COMPLETE DATABASE ER DIAGRAM
+  Production-Grade Schema for Iraqi Multi-Tenant System
+  Total Tables: 45 | Database: PostgreSQL 16+
+================================================================================
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│                        MULTI-TENANCY FOUNDATION                             │
+└────────────────────────────────────────────────────────────────────────────┘
+
+         ┌──────────────────────────┐
+         │       TENANTS            │
+         │  ─────────────────────   │
+         │  PK: id (UUID)           │
+         │  ─────────────────────   │
+         │  domain (UNIQUE)         │
+         │  plan                    │
+         │  max_branches            │
+         │  max_users               │
+         │  subscription_status     │
+         │  trial_ends_at           │
+         │  is_active               │
+         └──────────┬───────────────┘
+                    │ 1
+                    │
+                    │ N
+      ┌─────────────▼────────────────┐
+      │     RESTAURANTS              │◄────────────────┐
+      │  ────────────────────────    │                 │
+      │  PK: id (UUID)               │                 │
+      │  FK: tenant_id               │                 │
+      │  ────────────────────────    │                 │
+      │  name / name_en              │                 │
+      │  slug (UNIQUE)               │                 │
+      │  default_currency (IQD/USD)  │                 │
+      │  tax_enabled                 │                 │
+      │  default_tax_rate            │                 │
+      │  timezone (Asia/Baghdad)     │                 │
+      │  default_locale (ar)         │                 │
+      │  working_week_start (Sat)    │                 │
+      │  working_week_end (Thu)      │                 │
+      │  weekend_days ["friday"]     │                 │
+      └┬──────────────┬──────────────┘                 │
+       │ 1            │ 1                              │ N
+       │              │                                │
+       │ N            │ N                    ┌─────────┴─────────┐
+┌──────▼──────┐  ┌───▼────────┐            │      USERS         │
+│  BRANCHES   │  │MENU_CATEG  │            │  ──────────────    │
+│  ───────    │  │ ─────────  │            │  PK: id (UUID)     │
+│  PK: id     │  │  PK: id    │            │  FK: tenant_id     │
+│  FK: rest_id│  │  FK: rest  │            │  FK: restaurant_id │
+│  FK: tenant │  │  FK: parent│◄───┐       │  ──────────────    │
+│  ───────    │  │  FK: tenant│    │       │  username (UQ)     │
+│  code (UQ)  │  │  ───────── │    │       │  email (UQ)        │
+│  city       │  │  name/name │    │       │  role              │
+│  latitude   │  │  sort_order│    │ self  │  assigned_branches │
+│  longitude  │  │  is_active │────┘       │  locale (ar/en)    │
+│  services   │  └──┬─────────┘            │  is_active         │
+│  is_active  │     │ 1                    │  last_login_at     │
+└──┬──────────┘     │                      │  version           │
+   │ 1              │ N                    └────────────────────┘
+   │           ┌────▼────────┐
+   │           │ MENU_ITEMS  │
+   │           │  ────────   │
+   │           │  PK: id     │
+   │           │  FK: cat_id │
+   │           │  FK: rest_id│
+   │           │  FK: tenant │
+   │           │  ────────   │
+   │           │  sku        │
+   │           │  barcode    │
+   │           │  name/name_en
+   │           │  price      │
+   │           │  price_iqd  │
+   │           │  price_usd  │
+   │           │  cost       │
+   │           │  is_available
+   │           │  kitchen_st │
+   │           │  tags []    │
+   │           │  allergens[]│
+   │           │  is_halal   │
+   │           │  version    │
+   │           └┬─────┬──────┘
+   │            │ 1   │ 1
+   │            │     │
+   │            │ N   │ N
+   │  ┌─────────▼──┐ ┌▼────────────┐
+   │  │MENU_ITEM_  │ │MENU_ITEM_   │
+   │  │VARIANTS    │ │MODIFIERS    │
+   │  │ ────────   │ │ ────────    │
+   │  │ PK: id     │ │ PK: id      │
+   │  │ FK: item   │ │ FK: item    │
+   │  │ name       │ │ name        │
+   │  │ price      │ │ price       │
+   │  │ is_default │ │ is_required │
+   │  └────────────┘ └─────────────┘
+   │
+   │ N
+┌──▼───────────────┐
+│RESTAURANT_TABLES │
+│  ──────────────  │
+│  PK: id          │
+│  FK: branch_id   │
+│  FK: tenant_id   │
+│  table_number    │
+│  qr_code (UQ)    │
+│  section         │
+│  status          │
+└──────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│                          ORDERS & SALES LAYER                               │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────┐                    ┌──────────────┐
+│  CUSTOMERS   │                    │   DRIVERS    │
+│  ──────────  │                    │  ──────────  │
+│  PK: id      │                    │  PK: id      │
+│  FK: rest_id │                    │  FK: branch  │
+│  FK: tenant  │                    │  FK: tenant  │
+│  ──────────  │                    │  ──────────  │
+│  customer_cd │                    │  vehicle_type│
+│  phone (UQ)  │                    │  license_no  │
+│  email       │                    │  is_available│
+│  addresses []│                    └──────┬───────┘
+│  loyalty_pts │                           │ N
+│  loyalty_tier│                           │
+│  total_orders│                           │
+│  total_spent │                           │
+│  is_active   │                           │
+└──────┬───────┘                           │
+       │ N                                 │
+       │                                   │
+       │    ┌──────────────────────────────▼────────────┐
+       └───►│           ORDERS                          │
+            │  ────────────────────────────────         │
+            │  PK: id (UUID)                            │
+            │  FK: tenant_id                            │
+            │  FK: restaurant_id                        │
+            │  FK: branch_id                            │
+            │  FK: customer_id (NULL)                   │
+            │  FK: driver_id (NULL)                     │
+            │  FK: table_id (NULL)                      │
+            │  FK: user_id (cashier)                    │
+            │  ────────────────────────────────         │
+            │  order_number (UNIQUE)                    │
+            │  display_number (daily seq)               │
+            │  type (dine_in/takeaway/delivery)         │
+            │  status (new/preparing/ready/completed)   │
+            │  payment_status (pending/paid/refunded)   │
+            │  subtotal                                 │
+            │  tax_amount                               │
+            │  discount_amount                          │
+            │  delivery_fee                             │
+            │  total                                    │
+            │  currency (IQD/USD)                       │
+            │  placed_at                                │
+            │  completed_at                             │
+            │  version (optimistic locking)             │
+            └┬────────────────┬──────────────────────────┘
+             │ 1              │ 1
+             │                │
+             │ N              │ N
+    ┌────────▼─────────┐  ┌──▼──────────┐
+    │  ORDER_ITEMS     │  │  PAYMENTS   │
+    │  ──────────────  │  │  ─────────  │
+    │  PK: id          │  │  PK: id     │
+    │  FK: order_id    │  │  FK: order  │
+    │  FK: menu_item   │  │  FK: tenant │
+    │  FK: variant_id  │  │  ─────────  │
+    │  FK: tenant_id   │  │  amount     │
+    │  ──────────────  │  │  method     │
+    │  name            │  │  currency   │
+    │  quantity        │  │  reference  │
+    │  unit_price      │  │  paid_at    │
+    │  modifiers_total │  │  received_by│
+    │  total           │  └─────────────┘
+    │  modifiers []    │
+    │  status          │
+    │  kitchen_station │
+    └──────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│                           INVENTORY & PURCHASING                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────┐
+│  SUPPLIERS   │
+│  ──────────  │
+│  PK: id      │
+│  FK: rest_id │
+│  FK: tenant  │
+│  ──────────  │
+│  name        │
+│  phone       │
+│  email       │
+│  tax_number  │
+│  is_active   │
+└──────┬───────┘
+       │ 1
+       │
+       │ N
+┌──────▼──────────────┐
+│  PURCHASE_ORDERS    │
+│  ──────────────     │
+│  PK: id             │
+│  FK: supplier_id    │
+│  FK: branch_id      │
+│  FK: tenant_id      │
+│  ──────────────     │
+│  order_number (UQ)  │
+│  order_date         │
+│  total              │
+│  status             │
+│  received_at        │
+└┬────────────────────┘
+ │ 1
+ │
+ │ N
+┌▼─────────────────────┐          ┌────────────────────┐
+│PURCHASE_ORDER_ITEMS  │    N:1   │  INVENTORY_ITEMS   │
+│  ──────────────────  ├─────────►│  ──────────────    │
+│  PK: id              │          │  PK: id            │
+│  FK: purchase_order  │          │  FK: branch_id     │
+│  FK: inventory_item  │          │  FK: tenant_id     │
+│  FK: tenant_id       │          │  ──────────────    │
+│  ──────────────────  │          │  name / name_en    │
+│  quantity            │          │  sku (UNIQUE)      │
+│  unit_price          │          │  barcode           │
+│  total               │          │  unit_of_measure   │
+└──────────────────────┘          │  current_stock     │
+                                  │  min_stock_level   │
+                                  │  reorder_level     │
+                                  │  cost_per_unit     │
+                                  │  supplier_id       │
+                                  │  is_active         │
+                                  └┬───────────────────┘
+                                   │ 1
+                                   │
+                                   │ N
+                          ┌────────▼─────────────────┐
+                          │  INVENTORY_MOVEMENTS     │
+                          │  ──────────────────────  │
+                          │  PK: id                  │
+                          │  FK: inventory_item_id   │
+                          │  FK: branch_id           │
+                          │  FK: tenant_id           │
+                          │  ──────────────────────  │
+                          │  type (in/out/adjust)    │
+                          │  quantity (+/-)          │
+                          │  reason                  │
+                          │  reference_type          │
+                          │  reference_id            │
+                          │  performed_by (user_id)  │
+                          │  performed_at            │
+                          └──────────────────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│                       AUDIT, SYNC & SYSTEM TABLES                           │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────┐  ┌───────────────────┐  ┌──────────────────┐
+│ ACTIVITY_LOGS    │  │ CHANGE_HISTORY    │  │ DATA_SNAPSHOTS   │
+│  ──────────────  │  │  ───────────────  │  │  ──────────────  │
+│  log_name        │  │  table_name       │  │  snapshot_name   │
+│  subject_type    │  │  record_id        │  │  snapshot_type   │
+│  subject_id      │  │  operation        │  │  table_name      │
+│  causer_id       │  │  old_value        │  │  snapshot_data   │
+│  properties      │  │  new_value        │  │  record_count    │
+│  ip_address      │  │  version_number   │  │  created_at      │
+│  created_at      │  │  changed_by       │  │  expires_at      │
+└──────────────────┘  │  changed_at       │  └──────────────────┘
+                      └───────────────────┘
+
+┌──────────────────────┐  ┌──────────────────┐  ┌───────────────────┐
+│ SYNC_QUEUE           │  │ SYNC_CONFLICTS   │  │ DEVICE_REG        │
+│  ──────────────────  │  │  ──────────────  │  │  ───────────────  │
+│  device_id           │  │  sync_queue_id   │  │  device_name      │
+│  table_name          │  │  table_name      │  │  device_type      │
+│  record_id           │  │  record_id       │  │  device_id (UQ)   │
+│  operation           │  │  conflict_type   │  │  branch_id        │
+│  data (payload)      │  │  client_data     │  │  sync_enabled     │
+│  sync_status         │  │  server_data     │  │  is_online        │
+│  attempt_count       │  │  resolution      │  │  last_sync_at     │
+│  priority            │  │  is_resolved     │  │  device_token     │
+│  created_at          │  │  resolved_by     │  │  is_active        │
+└──────────────────────┘  └──────────────────┘  └───────────────────┘
+
+================================================================================
+  KEY DESIGN PRINCIPLES
+================================================================================
+  ✓ UUID v7 Primary Keys (time-ordered, globally unique)
+  ✓ Multi-Tenancy with Row-Level Security (tenant_id on all tables)
+  ✓ Soft Deletes (deleted_at, deleted_by on all core tables)
+  ✓ Complete Audit Trail (created/updated/deleted by/at + version)
+  ✓ Bilingual Support (Arabic primary, English optional)
+  ✓ Iraqi Localization (IQD currency, +964 phone, Friday weekend)
+  ✓ Offline-First (sync_queue, device_registrations, conflict resolution)
+  ✓ 180+ Strategic Indexes (performance optimized)
+  ✓ 95+ Foreign Keys (referential integrity)
+  ✓ 50+ Check Constraints (data validity)
+================================================================================

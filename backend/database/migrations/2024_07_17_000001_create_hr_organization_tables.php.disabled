@@ -1,0 +1,186 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // Departments
+        Schema::create('departments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('parent_department_id')->nullable();
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            $table->text('description_en')->nullable();
+            $table->uuid('manager_id')->nullable();
+            $table->string('code', 50)->unique();
+            $table->boolean('is_active')->default(true);
+            $table->json('metadata')->nullable();
+            $table->integer('sort_order')->default(0);
+            
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('restaurant_id')->references('id')->on('restaurants')->onDelete('cascade');
+            $table->foreign('parent_department_id')->references('id')->on('departments')->onDelete('set null');
+            $table->index(['tenant_id', 'restaurant_id', 'is_active']);
+        });
+
+        // Job Positions
+        Schema::create('job_positions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('department_id');
+            $table->string('title');
+            $table->string('title_en')->nullable();
+            $table->text('description')->nullable();
+            $table->text('responsibilities')->nullable();
+            $table->text('requirements')->nullable();
+            $table->string('level')->nullable(); // entry, junior, mid, senior, manager, director
+            $table->decimal('min_salary', 12, 2)->nullable();
+            $table->decimal('max_salary', 12, 2)->nullable();
+            $table->string('currency', 3)->default('IQD');
+            $table->boolean('is_active')->default(true);
+            $table->json('metadata')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('restaurant_id')->references('id')->on('restaurants')->onDelete('cascade');
+            $table->foreign('department_id')->references('id')->on('departments')->onDelete('cascade');
+            $table->index(['tenant_id', 'department_id']);
+        });
+
+        // Employees
+        Schema::create('employees', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('user_id')->nullable(); // Links to users table
+            $table->uuid('department_id');
+            $table->uuid('position_id');
+            $table->uuid('manager_id')->nullable(); // Reports to
+            
+            // Personal Information
+            $table->string('employee_code', 50)->unique();
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('first_name_en')->nullable();
+            $table->string('last_name_en')->nullable();
+            $table->string('national_id', 50)->unique()->nullable();
+            $table->string('passport_number', 50)->nullable();
+            $table->date('date_of_birth')->nullable();
+            $table->string('gender')->nullable(); // male, female, other
+            $table->string('marital_status')->nullable(); // single, married, divorced, widowed
+            $table->string('nationality')->default('IQ');
+            $table->string('blood_type')->nullable();
+            
+            // Contact Information
+            $table->string('email')->unique()->nullable();
+            $table->string('phone', 20);
+            $table->string('emergency_contact_name')->nullable();
+            $table->string('emergency_contact_phone', 20)->nullable();
+            $table->string('emergency_contact_relationship')->nullable();
+            
+            // Address
+            $table->text('address')->nullable();
+            $table->string('city')->nullable();
+            $table->string('state_province')->nullable();
+            $table->string('postal_code', 20)->nullable();
+            $table->string('country')->default('IQ');
+            
+            // Employment Details
+            $table->date('hire_date');
+            $table->date('probation_end_date')->nullable();
+            $table->date('contract_start_date')->nullable();
+            $table->date('contract_end_date')->nullable();
+            $table->string('employment_type'); // full_time, part_time, contract, temporary
+            $table->string('employment_status')->default('active'); // active, on_leave, suspended, terminated
+            $table->date('termination_date')->nullable();
+            $table->text('termination_reason')->nullable();
+            
+            // Work Schedule
+            $table->string('shift_type')->default('regular'); // regular, rotating, split, flexible
+            $table->time('work_start_time')->nullable();
+            $table->time('work_end_time')->nullable();
+            $table->json('working_days')->nullable(); // [1,2,3,4,5,6] Sunday=0
+            $table->decimal('weekly_hours', 5, 2)->default(48); // Iraqi standard
+            
+            // Salary Information
+            $table->decimal('basic_salary', 12, 2);
+            $table->string('salary_currency', 3)->default('IQD');
+            $table->string('payment_frequency')->default('monthly'); // daily, weekly, biweekly, monthly
+            $table->string('payment_method')->default('bank_transfer'); // cash, bank_transfer, check
+            $table->string('bank_name')->nullable();
+            $table->string('bank_account_number')->nullable();
+            $table->string('bank_iban')->nullable();
+            
+            // Allowances (Monthly)
+            $table->decimal('housing_allowance', 10, 2)->default(0);
+            $table->decimal('transportation_allowance', 10, 2)->default(0);
+            $table->decimal('food_allowance', 10, 2)->default(0);
+            $table->decimal('other_allowances', 10, 2)->default(0);
+            
+            // Benefits
+            $table->boolean('has_health_insurance')->default(false);
+            $table->boolean('has_life_insurance')->default(false);
+            $table->integer('annual_leave_days')->default(30); // Iraqi labor law
+            $table->integer('sick_leave_days')->default(14);
+            
+            // Profile
+            $table->string('photo_url')->nullable();
+            $table->text('bio')->nullable();
+            $table->json('skills')->nullable();
+            $table->json('certifications')->nullable();
+            $table->json('languages')->nullable();
+            
+            // System
+            $table->boolean('is_active')->default(true);
+            $table->json('metadata')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('restaurant_id')->references('id')->on('restaurants')->onDelete('cascade');
+            $table->foreign('department_id')->references('id')->on('departments')->onDelete('restrict');
+            $table->foreign('position_id')->references('id')->on('job_positions')->onDelete('restrict');
+            $table->foreign('manager_id')->references('id')->on('employees')->onDelete('set null');
+            
+            $table->index(['tenant_id', 'restaurant_id', 'employment_status']);
+            $table->index(['department_id', 'is_active']);
+            $table->index(['hire_date']);
+        });
+
+        // Add manager foreign key to departments
+        Schema::table('departments', function (Blueprint $table) {
+            $table->foreign('manager_id')->references('id')->on('employees')->onDelete('set null');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('departments', function (Blueprint $table) {
+            $table->dropForeign(['manager_id']);
+        });
+        
+        Schema::dropIfExists('employees');
+        Schema::dropIfExists('job_positions');
+        Schema::dropIfExists('departments');
+    }
+};

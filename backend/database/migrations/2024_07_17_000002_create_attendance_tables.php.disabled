@@ -1,0 +1,211 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // Geo-fence Locations
+        Schema::create('geo_fence_locations', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id')->nullable();
+            $table->uuid('branch_id')->nullable();
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            
+            // Geo Location
+            $table->decimal('latitude', 10, 8);
+            $table->decimal('longitude', 11, 8);
+            $table->integer('radius_meters')->default(100); // Allowed radius
+            $table->string('address')->nullable();
+            
+            // Settings
+            $table->boolean('require_gps')->default(true);
+            $table->boolean('require_photo')->default(false);
+            $table->boolean('is_active')->default(true);
+            $table->json('metadata')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'is_active']);
+        });
+
+        // Attendance Records
+        Schema::create('attendances', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id')->nullable();
+            $table->uuid('employee_id');
+            $table->date('attendance_date');
+            
+            // Check In
+            $table->time('scheduled_check_in')->nullable();
+            $table->timestamp('actual_check_in')->nullable();
+            $table->decimal('check_in_latitude', 10, 8)->nullable();
+            $table->decimal('check_in_longitude', 11, 8)->nullable();
+            $table->string('check_in_photo_url')->nullable();
+            $table->string('check_in_device_id')->nullable();
+            $table->string('check_in_ip_address', 45)->nullable();
+            $table->text('check_in_notes')->nullable();
+            
+            // Check Out
+            $table->time('scheduled_check_out')->nullable();
+            $table->timestamp('actual_check_out')->nullable();
+            $table->decimal('check_out_latitude', 10, 8)->nullable();
+            $table->decimal('check_out_longitude', 11, 8)->nullable();
+            $table->string('check_out_photo_url')->nullable();
+            $table->string('check_out_device_id')->nullable();
+            $table->string('check_out_ip_address', 45)->nullable();
+            $table->text('check_out_notes')->nullable();
+            
+            // Break Times
+            $table->timestamp('break_start')->nullable();
+            $table->timestamp('break_end')->nullable();
+            $table->integer('total_break_minutes')->default(0);
+            
+            // Calculations
+            $table->integer('scheduled_minutes')->nullable();
+            $table->integer('actual_minutes')->nullable();
+            $table->integer('overtime_minutes')->default(0);
+            $table->integer('late_minutes')->default(0);
+            $table->integer('early_departure_minutes')->default(0);
+            
+            // Status
+            $table->string('status')->default('pending'); // pending, approved, rejected, auto_approved
+            $table->string('attendance_type')->nullable(); // regular, overtime, weekend, holiday
+            $table->boolean('is_late')->default(false);
+            $table->boolean('is_early_departure')->default(false);
+            $table->boolean('is_overtime')->default(false);
+            $table->boolean('is_weekend')->default(false);
+            $table->boolean('is_holiday')->default(false);
+            
+            // GPS Validation
+            $table->boolean('check_in_location_valid')->nullable();
+            $table->integer('check_in_distance_meters')->nullable();
+            $table->boolean('check_out_location_valid')->nullable();
+            $table->integer('check_out_distance_meters')->nullable();
+            
+            // Approval
+            $table->uuid('approved_by')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            $table->text('approval_notes')->nullable();
+            
+            // System
+            $table->json('metadata')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
+            
+            $table->unique(['employee_id', 'attendance_date']);
+            $table->index(['tenant_id', 'restaurant_id', 'attendance_date']);
+            $table->index(['employee_id', 'attendance_date']);
+            $table->index(['status']);
+        });
+
+        // Attendance Adjustments
+        Schema::create('attendance_adjustments', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('attendance_id');
+            $table->uuid('employee_id');
+            $table->uuid('adjusted_by');
+            
+            $table->string('adjustment_type'); // time_correction, status_change, manual_entry
+            $table->text('reason');
+            $table->json('old_values')->nullable();
+            $table->json('new_values')->nullable();
+            
+            $table->uuid('approved_by')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            $table->string('status')->default('pending'); // pending, approved, rejected
+            
+            $table->timestamps();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('attendance_id')->references('id')->on('attendances')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('adjusted_by')->references('id')->on('users')->onDelete('cascade');
+            $table->index(['attendance_id']);
+        });
+
+        // Shift Templates
+        Schema::create('shift_templates', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->string('code', 50)->unique();
+            
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->integer('duration_minutes');
+            $table->integer('break_minutes')->default(0);
+            $table->integer('grace_period_minutes')->default(15); // Allow 15 min late
+            
+            $table->string('color')->nullable();
+            $table->boolean('is_overnight')->default(false); // Crosses midnight
+            $table->boolean('is_active')->default(true);
+            $table->json('metadata')->nullable();
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->index(['tenant_id', 'restaurant_id', 'is_active']);
+        });
+
+        // Employee Shifts (Scheduled)
+        Schema::create('employee_shifts', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            $table->uuid('branch_id')->nullable();
+            $table->uuid('employee_id');
+            $table->uuid('shift_template_id')->nullable();
+            
+            $table->date('shift_date');
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->integer('duration_minutes');
+            $table->integer('break_minutes')->default(0);
+            
+            $table->string('shift_type')->default('regular'); // regular, overtime, split
+            $table->text('notes')->nullable();
+            $table->boolean('is_published')->default(false);
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('shift_template_id')->references('id')->on('shift_templates')->onDelete('set null');
+            
+            $table->index(['employee_id', 'shift_date']);
+            $table->index(['tenant_id', 'restaurant_id', 'shift_date']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('employee_shifts');
+        Schema::dropIfExists('shift_templates');
+        Schema::dropIfExists('attendance_adjustments');
+        Schema::dropIfExists('attendances');
+        Schema::dropIfExists('geo_fence_locations');
+    }
+};

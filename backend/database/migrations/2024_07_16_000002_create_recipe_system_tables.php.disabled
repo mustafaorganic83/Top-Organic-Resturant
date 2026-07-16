@@ -1,0 +1,235 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // ============================================
+        // INGREDIENTS (Raw Materials)
+        // ============================================
+        
+        Schema::create('ingredients', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            
+            // Type
+            $table->enum('type', ['raw', 'semi_finished', 'finished'])->default('raw');
+            
+            // Inventory
+            $table->string('sku')->unique()->nullable();
+            $table->string('barcode')->unique()->nullable();
+            $table->uuid('supplier_id')->nullable();
+            
+            // Units
+            $table->string('base_unit'); // kg, liter, piece
+            $table->string('purchase_unit')->nullable(); // case, box, bag
+            $table->decimal('conversion_factor', 10, 4)->default(1); // Purchase to base unit
+            
+            // Cost
+            $table->decimal('unit_cost', 10, 2); // Cost per base unit
+            $table->decimal('last_purchase_cost', 10, 2)->nullable();
+            $table->decimal('average_cost', 10, 2)->nullable();
+            
+            // Stock
+            $table->decimal('current_stock', 10, 2)->default(0);
+            $table->decimal('min_stock_level', 10, 2)->nullable();
+            $table->decimal('max_stock_level', 10, 2)->nullable();
+            $table->decimal('reorder_point', 10, 2)->nullable();
+            
+            // Yield & Waste
+            $table->decimal('yield_percentage', 5, 2)->default(100); // After cleaning/trimming
+            $table->decimal('waste_percentage', 5, 2)->default(0);
+            
+            // Nutrition (per 100g/100ml)
+            $table->decimal('calories', 8, 2)->nullable();
+            $table->decimal('protein', 8, 2)->nullable();
+            $table->decimal('carbs', 8, 2)->nullable();
+            $table->decimal('fat', 8, 2)->nullable();
+            $table->decimal('fiber', 8, 2)->nullable();
+            $table->decimal('sugar', 8, 2)->nullable();
+            $table->decimal('sodium', 8, 2)->nullable();
+            
+            // Allergens
+            $table->json('allergens')->nullable(); // ["nuts", "dairy", "gluten", ...]
+            
+            // Storage
+            $table->string('storage_location')->nullable();
+            $table->integer('shelf_life_days')->nullable();
+            $table->enum('storage_type', ['dry', 'refrigerated', 'frozen'])->nullable();
+            
+            $table->boolean('is_active')->default(true);
+            
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->softDeletes();
+            
+            $table->index(['restaurant_id', 'type', 'is_active']);
+            $table->index(['sku']);
+        });
+
+        // ============================================
+        // RECIPES
+        // ============================================
+        
+        Schema::create('recipes', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id');
+            $table->uuid('restaurant_id');
+            
+            $table->string('name');
+            $table->string('name_en')->nullable();
+            $table->text('description')->nullable();
+            
+            // Version Control
+            $table->integer('version')->default(1);
+            $table->uuid('parent_recipe_id')->nullable(); // For versioning
+            $table->boolean('is_current_version')->default(true);
+            
+            // Type
+            $table->enum('type', ['menu_item', 'semi_finished', 'component'])->default('menu_item');
+            
+            // Yield
+            $table->decimal('yield_quantity', 10, 2); // How much this recipe produces
+            $table->string('yield_unit'); // kg, liter, portions
+            $table->integer('portions')->default(1); // Number of servings
+            
+            // Cost Calculation
+            $table->decimal('ingredient_cost', 10, 2)->default(0); // Sum of ingredients
+            $table->decimal('labor_cost', 10, 2)->default(0);
+            $table->decimal('overhead_cost', 10, 2)->default(0);
+            $table->decimal('total_cost', 10, 2)->default(0);
+            $table->decimal('cost_per_portion', 10, 2)->default(0);
+            
+            // Waste
+            $table->decimal('expected_waste_percentage', 5, 2)->default(0);
+            $table->decimal('actual_waste_percentage', 5, 2)->nullable();
+            
+            // Timing
+            $table->integer('prep_time')->nullable(); // Minutes
+            $table->integer('cook_time')->nullable();
+            $table->integer('total_time')->nullable();
+            
+            // Instructions
+            $table->text('preparation_method')->nullable();
+            $table->json('steps')->nullable(); // [{step: 1, instruction: "...", time: 5}, ...]
+            
+            // Nutrition (Total)
+            $table->decimal('total_calories', 10, 2)->nullable();
+            $table->decimal('total_protein', 10, 2)->nullable();
+            $table->decimal('total_carbs', 10, 2)->nullable();
+            $table->decimal('total_fat', 10, 2)->nullable();
+            
+            // Nutrition (Per Portion)
+            $table->decimal('calories_per_portion', 10, 2)->nullable();
+            $table->decimal('protein_per_portion', 10, 2)->nullable();
+            $table->decimal('carbs_per_portion', 10, 2)->nullable();
+            $table->decimal('fat_per_portion', 10, 2)->nullable();
+            
+            // Allergens (Combined from all ingredients)
+            $table->json('allergens')->nullable();
+            
+            // Status
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_approved')->default(false);
+            $table->uuid('approved_by')->nullable();
+            $table->timestamp('approved_at')->nullable();
+            
+            // Auto Inventory Consumption
+            $table->boolean('auto_deduct_inventory')->default(true);
+            
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+            $table->softDeletes();
+            
+            $table->index(['restaurant_id', 'type', 'is_active']);
+            $table->index(['parent_recipe_id', 'version']);
+        });
+
+        // ============================================
+        // RECIPE INGREDIENTS (Recipe Components)
+        // ============================================
+        
+        Schema::create('recipe_ingredients', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('recipe_id');
+            
+            // Can be either an ingredient OR another recipe (for sub-recipes)
+            $table->uuid('ingredient_id')->nullable();
+            $table->uuid('sub_recipe_id')->nullable();
+            
+            // Quantity
+            $table->decimal('quantity', 10, 4);
+            $table->string('unit'); // kg, liter, piece, etc.
+            
+            // Cost
+            $table->decimal('unit_cost', 10, 2);
+            $table->decimal('total_cost', 10, 2);
+            
+            // Waste
+            $table->decimal('waste_percentage', 5, 2)->default(0);
+            $table->decimal('net_quantity', 10, 4); // After waste
+            
+            // Preparation
+            $table->string('preparation_note')->nullable(); // "diced", "chopped", "grilled"
+            $table->boolean('is_optional')->default(false);
+            
+            $table->integer('sort_order')->default(0);
+            
+            $table->timestamps();
+            
+            $table->foreign('recipe_id')->references('id')->on('recipes')->cascadeOnDelete();
+            $table->foreign('ingredient_id')->references('id')->on('ingredients')->onDelete('set null');
+            $table->foreign('sub_recipe_id')->references('id')->on('recipes')->onDelete('set null');
+            
+            $table->index(['recipe_id']);
+        });
+
+        // ============================================
+        // RECIPE VERSIONS (History)
+        // ============================================
+        
+        Schema::create('recipe_versions', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->uuid('recipe_id');
+            $table->integer('version_number');
+            
+            // Snapshot of recipe data
+            $table->json('recipe_data'); // Complete recipe snapshot
+            $table->json('ingredients_data'); // Complete ingredients snapshot
+            
+            // Change tracking
+            $table->text('change_notes')->nullable();
+            $table->enum('change_reason', ['cost_update', 'improvement', 'correction', 'seasonal', 'other'])->nullable();
+            
+            // Costs at time of version
+            $table->decimal('total_cost', 10, 2);
+            $table->decimal('cost_per_portion', 10, 2);
+            
+            $table->uuid('created_by')->nullable();
+            $table->timestamp('created_at');
+            
+            $table->foreign('recipe_id')->references('id')->on('recipes')->cascadeOnDelete();
+            
+            $table->index(['recipe_id', 'version_number']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('recipe_versions');
+        Schema::dropIfExists('recipe_ingredients');
+        Schema::dropIfExists('recipes');
+        Schema::dropIfExists('ingredients');
+    }
+};

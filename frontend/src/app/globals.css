@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47.4% 11.2%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+
+    /* Top Organic Cafe & Rest - Green Gradient Colors */
+    --primary: 145 78% 32%;        /* #10914d - Dark Green */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --accent: 102 48% 51%;         /* #63bc47 - Light Green */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 145 78% 32%;           /* #10914d - Dark Green */
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222.2 47.4% 8%;
+    --foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --popover: 222.2 47.4% 11%;
+    --popover-foreground: 210 40% 98%;
+    --card: 222.2 47.4% 11%;
+    --card-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+
+    /* Top Organic Cafe & Rest - Dark Mode Green Colors */
+    --primary: 145 78% 35%;        /* Slightly lighter for dark mode */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --accent: 102 48% 55%;         /* Slightly lighter for dark mode */
+    --accent-foreground: 222.2 47.4% 8%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 145 78% 35%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    direction: rtl;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'kern', 'liga', 'ss01';
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+  }
+  .stat-card {
+    @apply card p-5 hover:shadow-md transition-shadow;
+  }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded;
+  }
+
+  /* Top Organic Gradient Backgrounds */
+  .bg-organic-gradient {
+    background: linear-gradient(135deg, #10914d 0%, #63bc47 100%);
+  }
+  .bg-organic-gradient-hover:hover {
+    background: linear-gradient(135deg, #0e7d42 0%, #5aac3e 100%);
+  }
+  .bg-organic-gradient-soft {
+    background: linear-gradient(135deg, rgba(16, 145, 77, 0.1) 0%, rgba(99, 188, 71, 0.1) 100%);
+  }
+  .bg-organic-gradient-reverse {
+    background: linear-gradient(135deg, #63bc47 0%, #10914d 100%);
+  }
+  .bg-organic-radial {
+    background: radial-gradient(circle at top right, #10914d, #63bc47);
+  }
+
+  /* Primary Button with Gradient */
+  .btn-organic-primary {
+    @apply bg-organic-gradient text-white font-semibold px-6 py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300;
+    background: linear-gradient(135deg, #10914d 0%, #63bc47 100%);
+  }
+  .btn-organic-primary:hover {
+    background: linear-gradient(135deg, #0e7d42 0%, #5aac3e 100%);
+    transform: translateY(-1px);
+  }
+
+  /* Secondary Button Outline */
+  .btn-organic-outline {
+    @apply border-2 border-primary text-primary font-semibold px-6 py-3 rounded-lg hover:bg-organic-gradient-soft transition-all duration-300;
+  }
+
+  /* Badge Styles */
+  .badge-organic {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-organic-gradient text-white;
+  }
+  .badge-organic-soft {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-organic-gradient-soft text-primary border border-primary/20;
+  }
+
+  /* Card with Organic Accent */
+  .card-organic {
+    @apply card border-l-4 border-l-primary hover:shadow-md transition-shadow;
+  }
+
+  /* Stats Card Enhanced */
+  .stat-card-organic {
+    @apply stat-card border-t-2 border-t-primary bg-organic-gradient-soft/50;
+  }
+
+  /* Text Gradient */
+  .text-organic-gradient {
+    @apply bg-gradient-to-r from-[#10914d] to-[#63bc47] bg-clip-text text-transparent;
+  }
+
+  /* Link Hover Effect */
+  .link-organic {
+    @apply text-primary hover:text-accent underline-offset-4 hover:underline transition-colors;
+  }
+
+  /* Input Focus Ring */
+  .input-organic:focus {
+    @apply ring-2 ring-primary ring-offset-2 border-primary;
+  }
+
+  /* Progress Bar */
+  .progress-organic {
+    @apply h-2 rounded-full bg-muted overflow-hidden;
+  }
+  .progress-organic-fill {
+    @apply h-full bg-organic-gradient transition-all duration-500;
+  }
+}
+
+/* Number direction fix for RTL */
+.ltr-numbers {
+  unicode-bidi: plaintext;
+}
