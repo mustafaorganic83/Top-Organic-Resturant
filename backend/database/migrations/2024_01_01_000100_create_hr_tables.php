@@ -35,8 +35,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['restaurant_id', 'branch_id', 'status']);
-            $table->unique(['restaurant_id', 'employee_code']);
+            $table->index(['restaurant_id', 'branch_id', 'status'], 'idx_8f84f72b');
+            $table->unique(['restaurant_id', 'employee_code'], 'uq_65eb3e39');
         });
 
         Schema::create('shifts', function (Blueprint $table) {
@@ -60,8 +60,8 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['employee_id', 'date']);
-            $table->index(['shift_id', 'date']);
+            $table->unique(['employee_id', 'date'], 'uq_53e1c60b');
+            $table->index(['shift_id', 'date'], 'idx_acc55d4b');
         });
 
         Schema::create('attendances', function (Blueprint $table) {
@@ -78,8 +78,8 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['employee_id', 'date']);
-            $table->index(['branch_id', 'date']);
+            $table->unique(['employee_id', 'date'], 'uq_53e1c60b');
+            $table->index(['branch_id', 'date'], 'idx_25f79255');
         });
 
         Schema::create('leave_requests', function (Blueprint $table) {
@@ -96,7 +96,7 @@ return new class extends Migration
             $table->text('review_notes')->nullable();
             $table->timestamps();
 
-            $table->index(['employee_id', 'status']);
+            $table->index(['employee_id', 'status'], 'idx_ef251d1f');
         });
 
         Schema::create('salaries', function (Blueprint $table) {
@@ -119,8 +119,8 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['employee_id', 'period_year', 'period_month']);
-            $table->index(['period_year', 'period_month', 'status']);
+            $table->unique(['employee_id', 'period_year', 'period_month'], 'uq_3959c245');
+            $table->index(['period_year', 'period_month', 'status'], 'idx_63a23cdf');
         });
     }
 

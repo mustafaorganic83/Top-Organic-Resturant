@@ -33,7 +33,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['restaurant_id', 'is_active']);
+            $table->index(['restaurant_id', 'is_active'], 'idx_41164329');
         });
 
         Schema::create('branch_user', function (Blueprint $table) {
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('branch_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
-            $table->unique(['user_id', 'branch_id']);
+            $table->unique(['user_id', 'branch_id'], 'uq_19f3cf6b');
         });
     }
 

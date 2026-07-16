@@ -38,7 +38,7 @@ return new class extends Migration
             $table->softDeletes();
             
             $table->foreign('parent_id')->references('id')->on('account_categories')->nullOnDelete();
-            $table->index(['type', 'is_active']);
+            $table->index(['type', 'is_active'], 'idx_12b0d31c');
         });
 
         Schema::create('accounts', function (Blueprint $table) {
@@ -105,9 +105,9 @@ return new class extends Migration
             $table->foreign('category_id')->references('id')->on('account_categories')->nullOnDelete();
             $table->foreign('parent_id')->references('id')->on('accounts')->nullOnDelete();
             
-            $table->index(['type', 'is_active']);
-            $table->index(['sub_type', 'is_active']);
-            $table->index(['restaurant_id', 'branch_id']);
+            $table->index(['type', 'is_active'], 'idx_12b0d31c');
+            $table->index(['sub_type', 'is_active'], 'idx_0e1112b1');
+            $table->index(['restaurant_id', 'branch_id'], 'idx_b8f438d5');
             $table->index('code');
         });
 
@@ -135,8 +135,8 @@ return new class extends Migration
             $table->timestamps();
             $table->uuid('created_by')->nullable();
             
-            $table->index(['year', 'is_current']);
-            $table->index(['start_date', 'end_date']);
+            $table->index(['year', 'is_current'], 'idx_f5e0dc44');
+            $table->index(['start_date', 'end_date'], 'idx_ae9231af');
         });
 
         Schema::create('fiscal_periods', function (Blueprint $table) {
@@ -160,8 +160,8 @@ return new class extends Migration
             
             $table->foreign('fiscal_year_id')->references('id')->on('fiscal_years')->cascadeOnDelete();
             
-            $table->index(['fiscal_year_id', 'period_number']);
-            $table->index(['start_date', 'end_date']);
+            $table->index(['fiscal_year_id', 'period_number'], 'idx_b4c4d0de');
+            $table->index(['start_date', 'end_date'], 'idx_ae9231af');
         });
 
         // ============================================
@@ -225,9 +225,9 @@ return new class extends Migration
             $table->foreign('fiscal_year_id')->references('id')->on('fiscal_years')->nullOnDelete();
             $table->foreign('fiscal_period_id')->references('id')->on('fiscal_periods')->nullOnDelete();
 
-            $table->index(['entry_date', 'status']);
-            $table->index(['source_type', 'source_id']);
-            $table->index(['restaurant_id', 'branch_id']);
+            $table->index(['entry_date', 'status'], 'idx_59c92f92');
+            $table->index(['source_type', 'source_id'], 'idx_294e6519');
+            $table->index(['restaurant_id', 'branch_id'], 'idx_b8f438d5');
             $table->index('entry_number');
         });
 
@@ -267,9 +267,9 @@ return new class extends Migration
             $table->foreign('journal_entry_id')->references('id')->on('journal_entries')->cascadeOnDelete();
             $table->foreign('account_id')->references('id')->on('accounts')->cascadeOnDelete();
 
-            $table->index(['journal_entry_id']);
-            $table->index(['account_id']);
-            $table->index(['cost_center_id', 'project_id']);
+            $table->index(['journal_entry_id'], 'idx_4ac3026b');
+            $table->index(['account_id'], 'idx_179c4a2d');
+            $table->index(['cost_center_id', 'project_id'], 'idx_bb564694');
         });
 
         // ============================================
@@ -306,7 +306,7 @@ return new class extends Migration
 
             $table->foreign('parent_id')->references('id')->on('cost_centers')->nullOnDelete();
 
-            $table->index(['type', 'is_active']);
+            $table->index(['type', 'is_active'], 'idx_12b0d31c');
             $table->index('code');
         });
 
@@ -341,7 +341,7 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
 
-            $table->index(['status', 'is_active']);
+            $table->index(['status', 'is_active'], 'idx_e6ecbb2e');
             $table->index('code');
         });
 
@@ -383,8 +383,8 @@ return new class extends Migration
 
             $table->foreign('fiscal_year_id')->references('id')->on('fiscal_years')->cascadeOnDelete();
 
-            $table->index(['fiscal_year_id', 'status']);
-            $table->index(['restaurant_id', 'branch_id']);
+            $table->index(['fiscal_year_id', 'status'], 'idx_60903b76');
+            $table->index(['restaurant_id', 'branch_id'], 'idx_b8f438d5');
         });
 
         Schema::create('budget_lines', function (Blueprint $table) {
@@ -426,7 +426,7 @@ return new class extends Migration
             $table->foreign('cost_center_id')->references('id')->on('cost_centers')->nullOnDelete();
             $table->foreign('project_id')->references('id')->on('projects')->nullOnDelete();
 
-            $table->index(['budget_id', 'account_id']);
+            $table->index(['budget_id', 'account_id'], 'idx_7dad4222');
         });
     }
 

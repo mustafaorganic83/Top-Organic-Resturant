@@ -32,7 +32,7 @@ return new class extends Migration
                 $table->text('notes')->nullable();
                 $table->timestamps();
                 
-                $table->index(['recipe_id', 'sort_order']);
+                $table->index(['recipe_id', 'sort_order'], 'idx_3fddeadb');
             });
         }
 
@@ -48,7 +48,7 @@ return new class extends Migration
                 $table->json('tips')->nullable();
                 $table->timestamps();
                 
-                $table->index(['recipe_id', 'step_number']);
+                $table->index(['recipe_id', 'step_number'], 'idx_0359cb98');
             });
         }
 
@@ -87,8 +87,8 @@ return new class extends Migration
                 $table->timestamps();
                 $table->softDeletes();
                 
-                $table->index(['reservation_date', 'reservation_time']);
-                $table->index(['branch_id', 'status']);
+                $table->index(['reservation_date', 'reservation_time'], 'idx_03b1af46');
+                $table->index(['branch_id', 'status'], 'idx_062c2fcc');
             });
         }
 
@@ -107,7 +107,7 @@ return new class extends Migration
                 $table->text('notes')->nullable();
                 $table->timestamps();
                 
-                $table->index(['branch_id', 'status', 'added_at']);
+                $table->index(['branch_id', 'status', 'added_at'], 'idx_ccdbd9f1');
             });
         }
 
@@ -130,7 +130,7 @@ return new class extends Migration
                 $table->json('metadata')->nullable();
                 $table->timestamps();
                 
-                $table->index(['customer_id', 'interaction_date']);
+                $table->index(['customer_id', 'interaction_date'], 'idx_4a33ef9f');
             });
         }
 

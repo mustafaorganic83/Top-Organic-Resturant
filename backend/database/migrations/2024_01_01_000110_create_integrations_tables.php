@@ -17,7 +17,7 @@ return new class extends Migration
             $table->json('config')->nullable();
             $table->json('events')->nullable();
             $table->timestamps();
-            $table->unique(['restaurant_id', 'channel']);
+            $table->unique(['restaurant_id', 'channel'], 'uq_9eeac8df');
         });
 
         Schema::create('notification_logs', function (Blueprint $table) {
@@ -39,8 +39,8 @@ return new class extends Migration
             $table->text('error')->nullable();
             $table->timestamp('sent_at')->nullable();
             $table->timestamps();
-            $table->index(['restaurant_id', 'channel', 'status']);
-            $table->index(['related_type', 'related_id']);
+            $table->index(['restaurant_id', 'channel', 'status'], 'idx_483a166d');
+            $table->index(['related_type', 'related_id'], 'idx_1ff21eb2');
         });
 
         Schema::create('payment_intents', function (Blueprint $table) {
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->timestamp('paid_at')->nullable();
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
-            $table->index(['restaurant_id', 'status']);
+            $table->index(['restaurant_id', 'status'], 'idx_07952464');
         });
     }
 

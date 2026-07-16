@@ -70,8 +70,8 @@ return new class extends Migration
             $table->softDeletes();
             $table->uuid('deleted_by')->nullable();
             
-            $table->index(['restaurant_id', 'is_active', 'valid_from', 'valid_until']);
-            $table->index(['code']);
+            $table->index(['restaurant_id', 'is_active', 'valid_from', 'valid_until'], 'idx_da253ce9');
+            $table->index(['code'], 'idx_56b6164d');
         });
 
         Schema::create('coupons', function (Blueprint $table) {
@@ -112,8 +112,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['code', 'is_active']);
-            $table->index(['restaurant_id', 'is_active']);
+            $table->index(['code', 'is_active'], 'idx_6aa5ec02');
+            $table->index(['restaurant_id', 'is_active'], 'idx_41164329');
         });
 
         Schema::create('coupon_usage', function (Blueprint $table) {
@@ -126,7 +126,7 @@ return new class extends Migration
 
             $table->foreign('coupon_id')->references('id')->on('coupons')->cascadeOnDelete();
 
-            $table->index(['coupon_id', 'customer_id']);
+            $table->index(['coupon_id', 'customer_id'], 'idx_7319d10b');
         });
 
         Schema::create('gift_cards', function (Blueprint $table) {
@@ -171,8 +171,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['card_number']);
-            $table->index(['restaurant_id', 'status']);
+            $table->index(['card_number'], 'idx_475921dc');
+            $table->index(['restaurant_id', 'status'], 'idx_07952464');
         });
 
         Schema::create('gift_card_transactions', function (Blueprint $table) {
@@ -189,7 +189,7 @@ return new class extends Migration
 
             $table->foreign('gift_card_id')->references('id')->on('gift_cards')->cascadeOnDelete();
 
-            $table->index(['gift_card_id', 'created_at']);
+            $table->index(['gift_card_id', 'created_at'], 'idx_6159fb40');
         });
 
         // ============================================
@@ -220,7 +220,7 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
 
-            $table->index(['branch_id', 'is_active']);
+            $table->index(['branch_id', 'is_active'], 'idx_d734e0c3');
         });
 
         Schema::create('pos_sessions', function (Blueprint $table) {
@@ -264,8 +264,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['register_id', 'is_open']);
-            $table->index(['user_id', 'opened_at']);
+            $table->index(['register_id', 'is_open'], 'idx_ea065ff0');
+            $table->index(['user_id', 'opened_at'], 'idx_bd9fe229');
         });
     }
 

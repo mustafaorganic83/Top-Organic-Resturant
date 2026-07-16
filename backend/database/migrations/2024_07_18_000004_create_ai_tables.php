@@ -27,7 +27,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->index(['tenant_id', 'model_type', 'is_active']);
+            $table->index(['tenant_id', 'model_type', 'is_active'], 'idx_8ee0e417');
         });
 
         // Training Data
@@ -43,7 +43,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('model_id')->references('id')->on('ml_models')->onDelete('cascade');
-            $table->index(['tenant_id', 'model_id', 'data_date']);
+            $table->index(['tenant_id', 'model_id', 'data_date'], 'idx_417d0b23');
         });
 
         // Sales Forecasts
@@ -63,8 +63,8 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('model_id')->references('id')->on('ml_models');
-            $table->index(['tenant_id', 'forecast_date']);
-            $table->unique(['tenant_id', 'forecast_date']);
+            $table->index(['tenant_id', 'forecast_date'], 'idx_26912748');
+            $table->unique(['tenant_id', 'forecast_date'], 'uq_8cd9af6a');
         });
 
         // Demand Predictions
@@ -82,7 +82,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('model_id')->references('id')->on('ml_models');
-            $table->index(['tenant_id', 'product_id', 'prediction_date']);
+            $table->index(['tenant_id', 'product_id', 'prediction_date'], 'idx_a36cd9c9');
         });
 
         // Purchase Recommendations
@@ -102,7 +102,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('created_by_model_id')->references('id')->on('ml_models');
-            $table->index(['tenant_id', 'status', 'recommended_order_date']);
+            $table->index(['tenant_id', 'status', 'recommended_order_date'], 'idx_12703e3b');
         });
 
         // Food Waste Predictions
@@ -119,7 +119,7 @@ return new class extends Migration
             $table->decimal('actual_waste_value', 15, 2)->nullable();
             $table->timestamps();
             
-            $table->index(['tenant_id', 'product_id', 'prediction_date']);
+            $table->index(['tenant_id', 'product_id', 'prediction_date'], 'idx_a36cd9c9');
         });
 
         // Customer Insights
@@ -137,8 +137,8 @@ return new class extends Migration
             $table->timestamp('last_analyzed_at');
             $table->timestamps();
             
-            $table->index(['tenant_id', 'customer_id']);
-            $table->index(['tenant_id', 'segment']);
+            $table->index(['tenant_id', 'customer_id'], 'idx_3c4d6b1d');
+            $table->index(['tenant_id', 'segment'], 'idx_2347639e');
         });
 
         // AI Chat Sessions
@@ -153,7 +153,7 @@ return new class extends Migration
             $table->timestamp('ended_at')->nullable();
             $table->timestamps();
             
-            $table->index(['tenant_id', 'user_id', 'channel']);
+            $table->index(['tenant_id', 'user_id', 'channel'], 'idx_9576fd6d');
         });
 
         // AI Chat Messages
@@ -168,7 +168,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('session_id')->references('id')->on('ai_chat_sessions')->onDelete('cascade');
-            $table->index(['session_id', 'sent_at']);
+            $table->index(['session_id', 'sent_at'], 'idx_63642359');
         });
 
         // AI Search Queries
@@ -184,7 +184,7 @@ return new class extends Migration
             $table->integer('execution_time_ms')->nullable();
             $table->timestamps();
             
-            $table->index(['tenant_id', 'user_id']);
+            $table->index(['tenant_id', 'user_id'], 'idx_345dc035');
             // $table->fullText('query'); // Not supported in SQLite
             $table->index('query'); // Use regular index instead
         });

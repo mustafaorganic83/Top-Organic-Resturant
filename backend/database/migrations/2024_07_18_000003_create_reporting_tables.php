@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->index(['tenant_id', 'report_type']);
+            $table->index(['tenant_id', 'report_type'], 'idx_f8d3b8c3');
         });
 
         // Saved Reports (User's saved configurations)
@@ -45,7 +45,7 @@ return new class extends Migration
             
             $table->foreign('user_id')->references('id')->on('users');
             $table->foreign('report_configuration_id')->references('id')->on('report_configurations');
-            $table->index(['tenant_id', 'user_id']);
+            $table->index(['tenant_id', 'user_id'], 'idx_345dc035');
         });
 
         // Report Executions (Audit trail)
@@ -63,8 +63,8 @@ return new class extends Migration
             $table->timestamp('executed_at');
             $table->timestamps();
             
-            $table->index(['tenant_id', 'executed_at']);
-            $table->index(['user_id', 'executed_at']);
+            $table->index(['tenant_id', 'executed_at'], 'idx_5957ef00');
+            $table->index(['user_id', 'executed_at'], 'idx_8a10c4b6');
         });
 
         // KPI Configurations
@@ -106,7 +106,7 @@ return new class extends Migration
             
             $table->foreign('kpi_id')->references('id')->on('kpi_configurations');
             $table->foreign('report_configuration_id')->references('id')->on('report_configurations');
-            $table->index(['tenant_id', 'user_id']);
+            $table->index(['tenant_id', 'user_id'], 'idx_345dc035');
         });
 
         // Report Snapshots (For historical comparison)
@@ -123,8 +123,8 @@ return new class extends Migration
             $table->json('kpi_values')->nullable();
             $table->timestamps();
             
-            $table->index(['tenant_id', 'snapshot_date']);
-            $table->unique(['tenant_id', 'snapshot_type', 'snapshot_date']);
+            $table->index(['tenant_id', 'snapshot_date'], 'idx_51d55126');
+            $table->unique(['tenant_id', 'snapshot_type', 'snapshot_date'], 'uq_9ce1a7c5');
         });
 
         // Report Subscriptions (Email scheduling)
@@ -144,7 +144,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('saved_report_id')->references('id')->on('saved_reports');
-            $table->index(['tenant_id', 'is_active', 'next_send_at']);
+            $table->index(['tenant_id', 'is_active', 'next_send_at'], 'idx_a47f90bc');
         });
     }
 

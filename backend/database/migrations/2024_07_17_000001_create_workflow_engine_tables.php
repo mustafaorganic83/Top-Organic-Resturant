@@ -73,7 +73,7 @@ return new class extends Migration
             $table->softDeletes();
             
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
-            $table->index(['tenant_id', 'module_type']);
+            $table->index(['tenant_id', 'module_type'], 'idx_83a9ad8e');
         });
 
         // ============================================
@@ -122,7 +122,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('workflow_template_id')->references('id')->on('workflow_templates')->onDelete('cascade');
-            $table->index(['workflow_template_id', 'level_number']);
+            $table->index(['workflow_template_id', 'level_number'], 'idx_26d9fe22');
         });
 
         // ============================================
@@ -175,7 +175,7 @@ return new class extends Migration
             // What is being approved?
             $table->string('workflowable_type'); // Model class (e.g., PurchaseRequest)
             $table->uuid('workflowable_id'); // Model ID
-            $table->index(['workflowable_type', 'workflowable_id']);
+            $table->index(['workflowable_type', 'workflowable_id'], 'idx_7879fa0d');
 
             // Current state
             $table->enum('status', [
@@ -212,7 +212,7 @@ return new class extends Migration
 
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('workflow_template_id')->references('id')->on('workflow_templates')->onDelete('restrict');
-            $table->index(['tenant_id', 'status']);
+            $table->index(['tenant_id', 'status'], 'idx_a9a296b3');
         });
 
         // ============================================
@@ -263,7 +263,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('workflow_instance_id')->references('id')->on('workflow_instances')->onDelete('cascade');
-            $table->index(['approver_id', 'status']);
+            $table->index(['approver_id', 'status'], 'idx_d8da2d22');
         });
 
         // ============================================
@@ -291,8 +291,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
-            $table->index(['delegator_id', 'is_active']);
-            $table->index(['start_date', 'end_date']);
+            $table->index(['delegator_id', 'is_active'], 'idx_82cc8cc7');
+            $table->index(['start_date', 'end_date'], 'idx_ae9231af');
         });
 
         // ============================================
@@ -356,7 +356,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('workflow_instance_id')->references('id')->on('workflow_instances')->onDelete('cascade');
-            $table->index(['recipient_id', 'status']);
+            $table->index(['recipient_id', 'status'], 'idx_e537b492');
         });
 
         // ============================================
@@ -415,7 +415,7 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index(['signed_document_type', 'signed_document_id']);
+            $table->index(['signed_document_type', 'signed_document_id'], 'idx_12f5de02');
         });
     }
 

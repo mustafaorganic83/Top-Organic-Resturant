@@ -55,8 +55,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['supplier_id', 'status']);
-            $table->index(['due_date', 'payment_status']);
+            $table->index(['supplier_id', 'status'], 'idx_20683b09');
+            $table->index(['due_date', 'payment_status'], 'idx_04dbc653');
             $table->index('invoice_number');
         });
 
@@ -133,8 +133,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['customer_id', 'status']);
-            $table->index(['due_date', 'payment_status']);
+            $table->index(['customer_id', 'status'], 'idx_5823b900');
+            $table->index(['due_date', 'payment_status'], 'idx_04dbc653');
             $table->index('invoice_number');
         });
 
@@ -195,7 +195,7 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['supplier_id', 'payment_date']);
+            $table->index(['supplier_id', 'payment_date'], 'idx_45195ae0');
             $table->index('payment_number');
         });
 
@@ -239,7 +239,7 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['customer_id', 'payment_date']);
+            $table->index(['customer_id', 'payment_date'], 'idx_fedd4ee2');
             $table->index('payment_number');
         });
 
@@ -295,7 +295,7 @@ return new class extends Migration
 
             $table->foreign('gl_account_id')->references('id')->on('accounts')->cascadeOnDelete();
 
-            $table->index(['restaurant_id', 'is_active']);
+            $table->index(['restaurant_id', 'is_active'], 'idx_41164329');
             $table->index('account_number');
         });
 
@@ -334,7 +334,7 @@ return new class extends Migration
 
             $table->foreign('bank_account_id')->references('id')->on('bank_accounts')->cascadeOnDelete();
 
-            $table->index(['bank_account_id', 'transaction_date']);
+            $table->index(['bank_account_id', 'transaction_date'], 'idx_9e5907d5');
             $table->index('is_reconciled');
         });
 
@@ -379,7 +379,7 @@ return new class extends Migration
 
             $table->foreign('bank_account_id')->references('id')->on('bank_accounts')->cascadeOnDelete();
 
-            $table->index(['bank_account_id', 'status']);
+            $table->index(['bank_account_id', 'status'], 'idx_2d095f21');
             $table->index('statement_date');
         });
 
@@ -410,7 +410,7 @@ return new class extends Migration
 
             $table->foreign('gl_account_id')->references('id')->on('accounts')->cascadeOnDelete();
 
-            $table->index(['branch_id', 'is_active']);
+            $table->index(['branch_id', 'is_active'], 'idx_d734e0c3');
         });
 
         Schema::create('cash_register_sessions', function (Blueprint $table) {
@@ -448,8 +448,8 @@ return new class extends Migration
 
             $table->foreign('cash_register_id')->references('id')->on('cash_registers')->cascadeOnDelete();
 
-            $table->index(['cash_register_id', 'status']);
-            $table->index(['cashier_id', 'opened_at']);
+            $table->index(['cash_register_id', 'status'], 'idx_64341141');
+            $table->index(['cashier_id', 'opened_at'], 'idx_1bf21e5d');
         });
     }
 

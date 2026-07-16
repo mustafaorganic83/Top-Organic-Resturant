@@ -22,8 +22,8 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['branch_id', 'status']);
-            $table->unique(['branch_id', 'number']);
+            $table->index(['branch_id', 'status'], 'idx_062c2fcc');
+            $table->unique(['branch_id', 'number'], 'uq_45dfafe4');
         });
     }
 

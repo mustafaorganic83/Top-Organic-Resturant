@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('guard_name');
             $table->timestamps();
-            $table->unique(['name', 'guard_name']);
+            $table->unique(['name', 'guard_name'], 'uq_546b356d');
         });
 
         Schema::create($tableNames['roles'], function (Blueprint $table) use ($teams, $columnNames) {
@@ -34,7 +34,7 @@ return new class extends Migration
             if ($teams) {
                 $table->unique([$columnNames['team_foreign_key'], 'name', 'guard_name']);
             } else {
-                $table->unique(['name', 'guard_name']);
+                $table->unique(['name', 'guard_name'], 'uq_546b356d');
             }
         });
 

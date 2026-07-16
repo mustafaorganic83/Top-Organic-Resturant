@@ -117,7 +117,7 @@ return new class extends Migration
             $table->foreign('evaluator_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('evaluation_template_id')->references('id')->on('evaluation_templates')->onDelete('cascade');
             
-            $table->index(['employee_id', 'evaluation_date']);
+            $table->index(['employee_id', 'evaluation_date'], 'idx_c902f0c1');
         });
 
         // Evaluation KPI Scores
@@ -168,7 +168,7 @@ return new class extends Migration
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
-            $table->index(['employee_id', 'document_type']);
+            $table->index(['employee_id', 'document_type'], 'idx_144746d4');
         });
 
         // Employee Tasks
@@ -203,8 +203,8 @@ return new class extends Migration
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('assigned_by')->references('id')->on('users')->onDelete('cascade');
             
-            $table->index(['employee_id', 'status']);
-            $table->index(['due_date']);
+            $table->index(['employee_id', 'status'], 'idx_ef251d1f');
+            $table->index(['due_date'], 'idx_c3b040ba');
         });
 
         // Employee Notes/History
@@ -230,7 +230,7 @@ return new class extends Migration
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
             
-            $table->index(['employee_id', 'note_date']);
+            $table->index(['employee_id', 'note_date'], 'idx_757ec1f2');
         });
     }
 

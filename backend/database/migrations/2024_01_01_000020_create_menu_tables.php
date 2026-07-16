@@ -23,7 +23,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['restaurant_id', 'is_active', 'sort_order']);
+            $table->index(['restaurant_id', 'is_active', 'sort_order'], 'idx_51161347');
         });
 
         Schema::create('menu_items', function (Blueprint $table) {
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['restaurant_id', 'category_id', 'is_available']);
+            $table->index(['restaurant_id', 'category_id', 'is_available'], 'idx_0192b5e6');
         });
 
         Schema::create('menu_item_variants', function (Blueprint $table) {

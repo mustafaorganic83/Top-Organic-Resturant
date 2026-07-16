@@ -31,7 +31,7 @@ return new class extends Migration
             $table->timestamp('recorded_at');
             $table->uuid('recorded_by')->nullable();
             
-            $table->index(['recipe_id', 'recorded_at']);
+            $table->index(['recipe_id', 'recorded_at'], 'idx_80938caa');
         });
 
         // ============================================
@@ -72,8 +72,8 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->index(['restaurant_id', 'branch_id', 'wasted_at']);
-            $table->index(['ingredient_id']);
+            $table->index(['restaurant_id', 'branch_id', 'wasted_at'], 'idx_c1a7cbc3');
+            $table->index(['ingredient_id'], 'idx_235899eb');
         });
 
         // ============================================
@@ -108,9 +108,9 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->index(['restaurant_id', 'branch_id', 'consumed_at']);
-            $table->index(['ingredient_id', 'consumed_at']);
-            $table->index(['order_id']);
+            $table->index(['restaurant_id', 'branch_id', 'consumed_at'], 'icl_rest_branch_consumed_idx');
+            $table->index(['ingredient_id', 'consumed_at'], 'icl_ingredient_consumed_idx');
+            $table->index(['order_id'], 'icl_order_idx');
         });
 
         // ============================================
@@ -174,7 +174,7 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->index(['code', 'is_active']);
+            $table->index(['code', 'is_active'], 'idx_6aa5ec02');
         });
 
         // ============================================
@@ -214,7 +214,7 @@ return new class extends Migration
             $table->uuid('tested_by');
             $table->timestamps();
             
-            $table->index(['ingredient_id', 'test_date']);
+            $table->index(['ingredient_id', 'test_date'], 'idx_50dc68ce');
         });
     }
 

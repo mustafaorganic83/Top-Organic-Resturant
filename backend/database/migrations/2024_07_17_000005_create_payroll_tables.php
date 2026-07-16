@@ -53,8 +53,8 @@ return new class extends Migration
             $table->softDeletes();
             
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
-            $table->index(['tenant_id', 'year', 'month']);
-            $table->index(['status', 'payment_date']);
+            $table->index(['tenant_id', 'year', 'month'], 'idx_eb29367a');
+            $table->index(['status', 'payment_date'], 'idx_f177260e');
         });
 
         // Employee Payroll (Individual Salary Slips)
@@ -136,8 +136,8 @@ return new class extends Migration
             $table->foreign('payroll_run_id')->references('id')->on('payroll_runs')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
-            $table->unique(['payroll_run_id', 'employee_id']);
-            $table->index(['employee_id', 'payment_date']);
+            $table->unique(['payroll_run_id', 'employee_id'], 'uq_64c025b3');
+            $table->index(['employee_id', 'payment_date'], 'idx_a4aba4cd');
         });
 
         // Payroll Details (Breakdown line items)
@@ -157,7 +157,7 @@ return new class extends Migration
             $table->timestamps();
             
             $table->foreign('employee_payroll_id')->references('id')->on('employee_payrolls')->onDelete('cascade');
-            $table->index(['employee_payroll_id', 'type']);
+            $table->index(['employee_payroll_id', 'type'], 'idx_fe4031f4');
         });
 
         // Payroll Adjustments
@@ -206,7 +206,7 @@ return new class extends Migration
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
-            $table->index(['employee_id', 'effective_date']);
+            $table->index(['employee_id', 'effective_date'], 'idx_ae2de48d');
         });
     }
 

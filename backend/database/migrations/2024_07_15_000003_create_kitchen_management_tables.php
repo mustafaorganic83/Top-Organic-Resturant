@@ -48,8 +48,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['branch_id', 'is_active']);
-            $table->index(['type', 'is_active']);
+            $table->index(['branch_id', 'is_active'], 'idx_d734e0c3');
+            $table->index(['type', 'is_active'], 'idx_12b0d31c');
         });
 
         // ============================================
@@ -94,8 +94,8 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->softDeletes();
             
-            $table->index(['branch_id', 'is_active']);
-            $table->index(['device_id', 'is_online']);
+            $table->index(['branch_id', 'is_active'], 'idx_d734e0c3');
+            $table->index(['device_id', 'is_online'], 'idx_82316017');
         });
 
         // ============================================
@@ -163,11 +163,11 @@ return new class extends Migration
             $table->foreign('order_item_id')->references('id')->on('order_items')->cascadeOnDelete();
             $table->foreign('kitchen_station_id')->references('id')->on('kitchen_stations')->cascadeOnDelete();
             
-            $table->index(['kitchen_station_id', 'status', 'sequence_number']);
-            $table->index(['order_id', 'status']);
-            $table->index(['assigned_to_chef_id', 'status']);
-            $table->index(['status', 'queued_at']);
-            $table->index(['priority', 'queued_at']);
+            $table->index(['kitchen_station_id', 'status', 'sequence_number'], 'idx_3221063d');
+            $table->index(['order_id', 'status'], 'idx_d4a219cd');
+            $table->index(['assigned_to_chef_id', 'status'], 'idx_5f1e8f90');
+            $table->index(['status', 'queued_at'], 'idx_35f8a7c4');
+            $table->index(['priority', 'queued_at'], 'idx_961926b1');
         });
 
         // ============================================
@@ -207,8 +207,8 @@ return new class extends Migration
             $table->foreign('kitchen_queue_id')->references('id')->on('kitchen_queue')->cascadeOnDelete();
             $table->foreign('order_item_id')->references('id')->on('order_items')->cascadeOnDelete();
             
-            $table->index(['kitchen_queue_id', 'status']);
-            $table->index(['status', 'started_at']);
+            $table->index(['kitchen_queue_id', 'status'], 'idx_bc03cda3');
+            $table->index(['status', 'started_at'], 'idx_aeb8b5e7');
         });
 
         // ============================================
@@ -254,9 +254,9 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['branch_id', 'kitchen_station_id', 'chef_id', 'metric_date'], 'kitchen_metrics_unique');
-            $table->index(['metric_date', 'branch_id']);
-            $table->index(['chef_id', 'metric_date']);
-            $table->index(['kitchen_station_id', 'metric_date']);
+            $table->index(['metric_date', 'branch_id'], 'idx_4e2d590d');
+            $table->index(['chef_id', 'metric_date'], 'idx_161ec88e');
+            $table->index(['kitchen_station_id', 'metric_date'], 'idx_23d6a546');
         });
 
         // ============================================
@@ -288,9 +288,9 @@ return new class extends Migration
             $table->timestamp('processed_at')->nullable();
             $table->timestamp('next_retry_at')->nullable();
 
-            $table->index(['device_id', 'status', 'priority']);
-            $table->index(['entity_type', 'entity_id']);
-            $table->index(['status', 'next_retry_at']);
+            $table->index(['device_id', 'status', 'priority'], 'idx_84ddbeaa');
+            $table->index(['entity_type', 'entity_id'], 'idx_ff3ded08');
+            $table->index(['status', 'next_retry_at'], 'idx_17a24f17');
         });
 
         // ============================================
@@ -320,8 +320,8 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index(['chef_id', 'is_active']);
-            $table->index(['branch_id', 'started_at']);
+            $table->index(['chef_id', 'is_active'], 'idx_2648623a');
+            $table->index(['branch_id', 'started_at'], 'idx_3b7dd291');
         });
     }
 

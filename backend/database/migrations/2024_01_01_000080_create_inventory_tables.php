@@ -24,7 +24,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['restaurant_id', 'category']);
+            $table->index(['restaurant_id', 'category'], 'idx_bdafe299');
         });
 
         Schema::create('inventory', function (Blueprint $table) {
@@ -36,7 +36,7 @@ return new class extends Migration
             $table->timestamp('last_counted_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['branch_id', 'inventory_item_id']);
+            $table->unique(['branch_id', 'inventory_item_id'], 'uq_55e44d39');
         });
 
         Schema::create('inventory_movements', function (Blueprint $table) {
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->index(['inventory_id', 'type']);
+            $table->index(['inventory_id', 'type'], 'idx_e385c957');
         });
 
         Schema::create('recipes', function (Blueprint $table) {
@@ -64,7 +64,7 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->unique(['menu_item_id', 'inventory_item_id']);
+            $table->unique(['menu_item_id', 'inventory_item_id'], 'uq_a271f4bb');
         });
 
         Schema::create('purchase_orders', function (Blueprint $table) {

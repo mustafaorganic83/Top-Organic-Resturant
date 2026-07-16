@@ -42,8 +42,8 @@ return new class extends Migration
             $table->string('cancel_reason')->nullable();
             $table->timestamps();
 
-            $table->index(['branch_id', 'status']);
-            $table->index(['branch_id', 'created_at']);
+            $table->index(['branch_id', 'status'], 'idx_062c2fcc');
+            $table->index(['branch_id', 'created_at'], 'idx_22386ff8');
         });
 
         Schema::create('order_items', function (Blueprint $table) {
@@ -64,8 +64,8 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
 
-            $table->index(['order_id', 'status']);
-            $table->index(['kitchen_station', 'status']);
+            $table->index(['order_id', 'status'], 'idx_d4a219cd');
+            $table->index(['kitchen_station', 'status'], 'idx_6e40495a');
         });
 
         Schema::create('payments', function (Blueprint $table) {

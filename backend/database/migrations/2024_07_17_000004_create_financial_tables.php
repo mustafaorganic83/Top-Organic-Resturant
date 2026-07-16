@@ -45,8 +45,8 @@ return new class extends Migration
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
             
-            $table->index(['employee_id', 'status']);
-            $table->index(['tenant_id', 'request_date']);
+            $table->index(['employee_id', 'status'], 'idx_ef251d1f');
+            $table->index(['tenant_id', 'request_date'], 'idx_060faa61');
         });
 
         // Employee Loans
@@ -99,7 +99,7 @@ return new class extends Migration
             $table->foreign('guarantor_id')->references('id')->on('employees')->onDelete('set null');
             $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
             
-            $table->index(['employee_id', 'status']);
+            $table->index(['employee_id', 'status'], 'idx_ef251d1f');
         });
 
         // Loan Payments
@@ -126,7 +126,7 @@ return new class extends Migration
             $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('loan_id')->references('id')->on('employee_loans')->onDelete('cascade');
             
-            $table->index(['loan_id', 'payment_number']);
+            $table->index(['loan_id', 'payment_number'], 'idx_300484e2');
         });
 
         // Bonuses
@@ -160,8 +160,8 @@ return new class extends Migration
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
             
-            $table->index(['employee_id', 'effective_date']);
-            $table->index(['tenant_id', 'status']);
+            $table->index(['employee_id', 'effective_date'], 'idx_ae2de48d');
+            $table->index(['tenant_id', 'status'], 'idx_a9a296b3');
         });
 
         // Penalties/Deductions
@@ -207,8 +207,8 @@ return new class extends Migration
             $table->foreign('issued_by')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('approved_by')->references('id')->on('users')->onDelete('set null');
             
-            $table->index(['employee_id', 'incident_date']);
-            $table->index(['tenant_id', 'status']);
+            $table->index(['employee_id', 'incident_date'], 'idx_2e362b80');
+            $table->index(['tenant_id', 'status'], 'idx_a9a296b3');
         });
     }
 

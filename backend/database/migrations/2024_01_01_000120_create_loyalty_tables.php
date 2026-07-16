@@ -31,7 +31,7 @@ return new class extends Migration
             $table->integer('sort_order')->default(0);
             $table->timestamps();
 
-            $table->index(['restaurant_id', 'min_points']);
+            $table->index(['restaurant_id', 'min_points'], 'idx_3b72ad18');
         });
 
         Schema::create('loyalty_transactions', function (Blueprint $table) {
@@ -45,7 +45,7 @@ return new class extends Migration
             $table->string('reason')->nullable();
             $table->timestamps();
 
-            $table->index(['restaurant_id', 'customer_id']);
+            $table->index(['restaurant_id', 'customer_id'], 'idx_cbd2db78');
         });
     }
 

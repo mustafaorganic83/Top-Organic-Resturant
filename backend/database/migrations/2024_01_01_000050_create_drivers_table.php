@@ -25,7 +25,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['branch_id', 'status']);
+            $table->index(['branch_id', 'status'], 'idx_062c2fcc');
         });
     }
 

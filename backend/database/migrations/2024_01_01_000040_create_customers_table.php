@@ -29,7 +29,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['restaurant_id', 'phone']);
+            $table->unique(['restaurant_id', 'phone'], 'uq_a3283ebd');
         });
     }
 

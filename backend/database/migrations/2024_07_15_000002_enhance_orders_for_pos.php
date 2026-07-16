@@ -90,11 +90,11 @@ return new class extends Migration
             $table->text('feedback')->nullable();
             $table->timestamp('feedback_at')->nullable();
             
-            $table->index(['pos_session_id']);
-            $table->index(['cashier_id']);
-            $table->index(['parent_order_id']);
-            $table->index(['tracking_number']);
-            $table->index(['is_online_order', 'status']);
+            $table->index(['pos_session_id'], 'idx_d885381a');
+            $table->index(['cashier_id'], 'idx_ae74cf1a');
+            $table->index(['parent_order_id'], 'idx_4cdbf0da');
+            $table->index(['tracking_number'], 'idx_dbedc108');
+            $table->index(['is_online_order', 'status'], 'idx_849fd5a0');
         });
 
         // Order Modifications Log
@@ -110,8 +110,8 @@ return new class extends Migration
             $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamps();
 
-            $table->index(['order_id', 'created_at']);
-            $table->index(['type', 'performed_by']);
+            $table->index(['order_id', 'created_at'], 'idx_f51dadbc');
+            $table->index(['type', 'performed_by'], 'idx_ee1fa602');
         });
 
         // Refunds
@@ -152,8 +152,8 @@ return new class extends Migration
             $table->unsignedBigInteger('created_by')->nullable();
             $table->softDeletes();
 
-            $table->index(['order_id']);
-            $table->index(['status', 'created_at']);
+            $table->index(['order_id'], 'idx_a384d7bf');
+            $table->index(['status', 'created_at'], 'idx_1a58b353');
         });
     }
 
