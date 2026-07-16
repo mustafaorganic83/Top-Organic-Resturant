@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->json('metadata')->nullable();
             
-            $table->uuid('created_by')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
             $table->timestamps();
             $table->softDeletes();
             
@@ -71,7 +71,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->unsignedBigInteger('employee_id');
-            $table->uuid('evaluator_id'); // Manager/HR
+            $table->unsignedBigInteger('evaluator_id'); // Manager/HR
             $table->uuid('evaluation_template_id');
             
             $table->string('evaluation_type'); // probation, quarterly, annual, promotion, exit
@@ -171,7 +171,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->unsignedBigInteger('employee_id'); // Assigned to
-            $table->uuid('assigned_by');
+            $table->unsignedBigInteger('assigned_by');
             $table->uuid('project_id')->nullable();
             
             $table->string('title');
@@ -206,7 +206,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->unsignedBigInteger('employee_id');
-            $table->uuid('created_by');
+            $table->unsignedBigInteger('created_by');
             
             $table->string('note_type'); // general, warning, commendation, incident, meeting, other
             $table->string('title')->nullable();

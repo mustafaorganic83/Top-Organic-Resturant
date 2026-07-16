@@ -163,7 +163,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->uuid('employee_payroll_id');
-            $table->uuid('adjusted_by');
+            $table->unsignedBigInteger('adjusted_by');
             
             $table->string('adjustment_type'); // manual_earning, manual_deduction, correction
             $table->text('reason');

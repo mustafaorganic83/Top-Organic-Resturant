@@ -29,7 +29,7 @@ return new class extends Migration
             
             // Status
             $table->string('status')->default('pending'); // pending, approved, rejected, active, completed, cancelled
-            $table->uuid('approved_by')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->text('approval_notes')->nullable();
             
@@ -75,12 +75,12 @@ return new class extends Migration
             $table->date('next_payment_date')->nullable();
             
             // Guarantor
-            $table->uuid('guarantor_id')->nullable(); // Another employee
+            $table->unsignedBigInteger('guarantor_id')->nullable(); // Another employee
             $table->text('guarantor_notes')->nullable();
             
             // Status
             $table->string('status')->default('pending'); // pending, approved, rejected, active, completed, defaulted, cancelled
-            $table->uuid('approved_by')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->text('approval_notes')->nullable();
             
@@ -147,7 +147,7 @@ return new class extends Migration
             // Payment
             $table->uuid('payroll_id')->nullable(); // Link to payroll run
             $table->string('status')->default('pending'); // pending, approved, paid, cancelled
-            $table->uuid('approved_by')->nullable();
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();
             
             $table->json('metadata')->nullable();
@@ -184,8 +184,8 @@ return new class extends Migration
             
             // Status
             $table->string('status')->default('pending'); // pending, approved, active, completed, waived, cancelled
-            $table->uuid('issued_by');
-            $table->uuid('approved_by')->nullable();
+            $table->unsignedBigInteger('issued_by');
+            $table->unsignedBigInteger('approved_by')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->text('approval_notes')->nullable();
             
