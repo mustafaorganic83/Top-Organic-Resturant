@@ -126,7 +126,7 @@ return new class extends Migration
         Schema::create('customer_insights', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('customer_id');
+            $table->unsignedBigInteger('customer_id');
             $table->string('segment'); // vip, regular, at_risk, new
             $table->decimal('predicted_lifetime_value', 15, 2);
             $table->decimal('churn_probability', 5, 2); // 0-100%
@@ -145,7 +145,7 @@ return new class extends Migration
         Schema::create('ai_chat_sessions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('user_id')->nullable();
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->string('channel'); // web, whatsapp, api
             $table->string('session_id')->unique();
             $table->json('context')->nullable();
@@ -175,7 +175,7 @@ return new class extends Migration
         Schema::create('ai_search_queries', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('user_id');
+            $table->unsignedBigInteger('user_id');
             $table->text('query');
             $table->text('normalized_query')->nullable();
             $table->json('search_results')->nullable();

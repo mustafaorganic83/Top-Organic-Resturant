@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('salary_advances', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->decimal('amount', 12, 2);
             $table->string('currency', 3)->default('IQD');
@@ -53,7 +53,7 @@ return new class extends Migration
         Schema::create('employee_loans', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->string('loan_number')->unique();
             $table->decimal('principal_amount', 12, 2);
@@ -133,7 +133,7 @@ return new class extends Migration
         Schema::create('employee_bonuses', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->string('bonus_type'); // performance, annual, sales_commission, holiday, retention, referral
             $table->decimal('amount', 12, 2);
@@ -168,7 +168,7 @@ return new class extends Migration
         Schema::create('employee_penalties', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->string('penalty_type'); // late, absence, violation, damage, other
             $table->date('incident_date');

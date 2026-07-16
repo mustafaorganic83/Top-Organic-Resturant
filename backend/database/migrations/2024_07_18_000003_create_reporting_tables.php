@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::create('saved_reports', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('user_id');
+            $table->unsignedBigInteger('user_id');
             $table->uuid('report_configuration_id');
             $table->string('report_name');
             $table->json('filters')->nullable();
@@ -52,7 +52,7 @@ return new class extends Migration
         Schema::create('report_executions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('user_id');
+            $table->unsignedBigInteger('user_id');
             $table->string('report_type');
             $table->string('report_name');
             $table->json('filters')->nullable();
@@ -91,7 +91,7 @@ return new class extends Migration
         Schema::create('dashboard_widgets', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('user_id')->nullable(); // null = default for all users
+            $table->unsignedBigInteger('user_id')->nullable(); // null = default for all users
             $table->string('widget_type'); // kpi, chart, table, summary
             $table->string('widget_title');
             $table->uuid('kpi_id')->nullable();

@@ -73,7 +73,7 @@ return new class extends Migration
         Schema::create('employee_evaluations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             $table->uuid('evaluator_id'); // Manager/HR
             $table->uuid('evaluation_template_id');
             
@@ -142,7 +142,7 @@ return new class extends Migration
         Schema::create('employee_documents', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->string('document_type'); // contract, id_copy, passport, certificate, degree, medical, other
             $table->string('title');
@@ -175,7 +175,7 @@ return new class extends Migration
         Schema::create('employee_tasks', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id'); // Assigned to
+            $table->unsignedBigInteger('employee_id'); // Assigned to
             $table->uuid('assigned_by');
             $table->uuid('project_id')->nullable();
             
@@ -211,7 +211,7 @@ return new class extends Migration
         Schema::create('employee_notes', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             $table->uuid('created_by');
             
             $table->string('note_type'); // general, warning, commendation, incident, meeting, other

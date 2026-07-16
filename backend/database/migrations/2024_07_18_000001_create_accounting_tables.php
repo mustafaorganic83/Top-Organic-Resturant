@@ -44,8 +44,8 @@ return new class extends Migration
         Schema::create('accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
             
             // Account Info
             $table->string('code')->unique();
@@ -171,8 +171,8 @@ return new class extends Migration
         Schema::create('journal_entries', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
 
             // Entry Info
             $table->string('entry_number')->unique();
@@ -251,7 +251,7 @@ return new class extends Migration
             // Dimensions
             $table->uuid('cost_center_id')->nullable();
             $table->uuid('project_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
 
             // Description
             $table->text('description')->nullable();
@@ -279,8 +279,8 @@ return new class extends Migration
         Schema::create('cost_centers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
 
             // Cost Center Info
             $table->string('code')->unique();
@@ -313,7 +313,7 @@ return new class extends Migration
         Schema::create('projects', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
 
             // Project Info
             $table->string('code')->unique();
@@ -352,8 +352,8 @@ return new class extends Migration
         Schema::create('budgets', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
 
             // Budget Info
             $table->string('name');

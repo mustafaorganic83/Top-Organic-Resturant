@@ -15,13 +15,13 @@ return new class extends Migration
         Schema::create('supplier_invoices', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
             
             // Invoice Info
             $table->string('invoice_number')->unique();
             $table->string('supplier_invoice_number')->nullable();
-            $table->uuid('supplier_id');
+            $table->unsignedBigInteger('supplier_id');
             $table->date('invoice_date');
             $table->date('due_date');
             
@@ -94,12 +94,12 @@ return new class extends Migration
         Schema::create('customer_invoices', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
             
             // Invoice Info
             $table->string('invoice_number')->unique();
-            $table->uuid('customer_id');
+            $table->unsignedBigInteger('customer_id');
             $table->date('invoice_date');
             $table->date('due_date');
             
@@ -124,7 +124,7 @@ return new class extends Migration
             $table->timestamp('posted_at')->nullable();
             
             // Reference
-            $table->uuid('order_id')->nullable(); // Link to POS order
+            $table->unsignedBigInteger('order_id')->nullable(); // Link to POS order
             $table->text('description')->nullable();
             $table->text('notes')->nullable();
             
@@ -144,7 +144,7 @@ return new class extends Migration
             
             // Line Info
             $table->text('description');
-            $table->uuid('menu_item_id')->nullable();
+            $table->unsignedBigInteger('menu_item_id')->nullable();
             $table->decimal('quantity', 12, 4)->default(1);
             
             // Amounts
@@ -170,7 +170,7 @@ return new class extends Migration
         Schema::create('supplier_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('supplier_id');
+            $table->unsignedBigInteger('supplier_id');
             
             // Payment Info
             $table->string('payment_number')->unique();
@@ -214,7 +214,7 @@ return new class extends Migration
         Schema::create('customer_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('customer_id');
+            $table->unsignedBigInteger('customer_id');
             
             // Payment Info
             $table->string('payment_number')->unique();
@@ -262,8 +262,8 @@ return new class extends Migration
         Schema::create('bank_accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
-            $table->uuid('branch_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
+            $table->unsignedBigInteger('branch_id')->nullable();
 
             // Account Info
             $table->string('account_name');
@@ -390,7 +390,7 @@ return new class extends Migration
         Schema::create('cash_registers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
 
             // Register Info
             $table->string('register_name');

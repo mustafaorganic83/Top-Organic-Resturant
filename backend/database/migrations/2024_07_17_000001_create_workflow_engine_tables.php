@@ -40,7 +40,7 @@ return new class extends Migration
         Schema::create('workflow_templates', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id')->index();
-            $table->uuid('restaurant_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
             
             $table->string('name');
             $table->json('name_localized')->nullable(); // {"ar": "اسم", "en": "Name"}
@@ -366,7 +366,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('workflow_instance_id')->index();
 
-            $table->uuid('user_id')->nullable();
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->enum('action', [
                 'submitted',
                 'approved',
@@ -398,7 +398,7 @@ return new class extends Migration
         // ============================================
         Schema::create('digital_signatures', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('user_id')->index();
+            $table->unsignedBigInteger('user_id')->index();
 
             $table->text('signature_data'); // Base64 encoded signature image or hash
             $table->string('signature_type')->default('drawn'); // drawn, typed, uploaded

@@ -43,13 +43,13 @@ return new class extends Migration
         Schema::create('waste_log', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('restaurant_id');
+            $table->unsignedBigInteger('branch_id');
             
             // What was wasted
             $table->uuid('ingredient_id')->nullable();
             $table->uuid('recipe_id')->nullable();
-            $table->uuid('menu_item_id')->nullable();
+            $table->unsignedBigInteger('menu_item_id')->nullable();
             
             $table->decimal('quantity', 10, 2);
             $table->string('unit');
@@ -85,14 +85,14 @@ return new class extends Migration
         Schema::create('inventory_consumption_log', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('restaurant_id');
+            $table->unsignedBigInteger('branch_id');
             
             // What was consumed
             $table->uuid('ingredient_id');
             $table->uuid('recipe_id')->nullable();
-            $table->uuid('menu_item_id')->nullable();
-            $table->uuid('order_id')->nullable(); // Which order triggered this
+            $table->unsignedBigInteger('menu_item_id')->nullable();
+            $table->unsignedBigInteger('order_id')->nullable(); // Which order triggered this
             
             // Quantity
             $table->decimal('quantity_consumed', 10, 2);
@@ -127,7 +127,7 @@ return new class extends Migration
             // Can belong to ingredient, recipe, or menu item
             $table->uuid('ingredient_id')->nullable();
             $table->uuid('recipe_id')->nullable();
-            $table->uuid('menu_item_id')->nullable();
+            $table->unsignedBigInteger('menu_item_id')->nullable();
             
             // Serving info
             $table->decimal('serving_size', 8, 2);
@@ -190,7 +190,7 @@ return new class extends Migration
         Schema::create('yield_tests', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
+            $table->unsignedBigInteger('restaurant_id');
             
             $table->uuid('ingredient_id');
             

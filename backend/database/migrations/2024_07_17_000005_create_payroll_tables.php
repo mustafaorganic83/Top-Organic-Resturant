@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('payroll_runs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id')->nullable();
+            $table->unsignedBigInteger('restaurant_id')->nullable();
             
             $table->string('payroll_number')->unique();
             $table->string('period_type')->default('monthly'); // weekly, biweekly, monthly
@@ -62,7 +62,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
             $table->uuid('payroll_run_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             // Period
             $table->date('period_start');
@@ -186,7 +186,7 @@ return new class extends Migration
         Schema::create('salary_history', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('employee_id');
+            $table->unsignedBigInteger('employee_id');
             
             $table->date('effective_date');
             $table->decimal('old_basic_salary', 12, 2)->nullable();

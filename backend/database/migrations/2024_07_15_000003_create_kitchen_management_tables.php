@@ -15,8 +15,8 @@ return new class extends Migration
         Schema::create('kitchen_stations', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('restaurant_id');
+            $table->unsignedBigInteger('branch_id');
             
             // Station Info
             $table->string('name'); // Arabic name
@@ -59,7 +59,7 @@ return new class extends Migration
         Schema::create('kitchen_displays', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
             
             // Display Info
             $table->string('name');
@@ -105,9 +105,9 @@ return new class extends Migration
         Schema::create('kitchen_queue', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
-            $table->uuid('order_id');
-            $table->uuid('order_item_id');
+            $table->unsignedBigInteger('branch_id');
+            $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('order_item_id');
             $table->uuid('kitchen_station_id');
             
             // Queue Info
@@ -177,7 +177,7 @@ return new class extends Migration
         Schema::create('kitchen_timers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('kitchen_queue_id');
-            $table->uuid('order_item_id');
+            $table->unsignedBigInteger('order_item_id');
             
             // Timer Info
             $table->string('name'); // "Grill Steak", "Fry Fries"
@@ -218,7 +218,7 @@ return new class extends Migration
         Schema::create('kitchen_performance_metrics', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
             $table->uuid('kitchen_station_id')->nullable();
             $table->uuid('chef_id')->nullable();
             $table->date('metric_date');
@@ -266,7 +266,7 @@ return new class extends Migration
         Schema::create('kitchen_sync_queue', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('device_id'); // kitchen_displays.device_id
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
 
             // Sync Operation
             $table->enum('operation', ['create', 'update', 'delete'])->default('update');
@@ -300,7 +300,7 @@ return new class extends Migration
         Schema::create('chef_shifts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
             $table->uuid('chef_id');
             $table->uuid('kitchen_station_id')->nullable();
 

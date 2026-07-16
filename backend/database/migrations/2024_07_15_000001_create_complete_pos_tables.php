@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create('discounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
+            $table->unsignedBigInteger('restaurant_id');
             
             // Discount Info
             $table->string('name');
@@ -77,7 +77,7 @@ return new class extends Migration
         Schema::create('coupons', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
+            $table->unsignedBigInteger('restaurant_id');
             $table->uuid('discount_id')->nullable(); // NULL = standalone coupon
             
             // Coupon Info
@@ -132,7 +132,7 @@ return new class extends Migration
         Schema::create('gift_cards', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
+            $table->unsignedBigInteger('restaurant_id');
             
             // Card Info
             $table->string('card_number')->unique();
@@ -178,7 +178,7 @@ return new class extends Migration
         Schema::create('gift_card_transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('gift_card_id');
-            $table->uuid('order_id')->nullable();
+            $table->unsignedBigInteger('order_id')->nullable();
             $table->enum('type', ['load', 'redeem', 'refund', 'adjustment']);
             $table->decimal('amount', 10, 2);
             $table->decimal('balance_before', 10, 2);
@@ -199,8 +199,8 @@ return new class extends Migration
         Schema::create('pos_registers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('restaurant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('restaurant_id');
+            $table->unsignedBigInteger('branch_id');
 
             $table->string('name');
             $table->string('code')->unique();
@@ -226,9 +226,9 @@ return new class extends Migration
         Schema::create('pos_sessions', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('tenant_id');
-            $table->uuid('branch_id');
+            $table->unsignedBigInteger('branch_id');
             $table->uuid('register_id');
-            $table->uuid('user_id');
+            $table->unsignedBigInteger('user_id');
 
             $table->string('session_number')->unique();
             $table->timestamp('opened_at');
