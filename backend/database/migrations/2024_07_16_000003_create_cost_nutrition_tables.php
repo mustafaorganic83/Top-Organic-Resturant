@@ -108,8 +108,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->foreign('ingredient_id')->references('id')->on('ingredients')->cascadeOnDelete();
-            
             $table->index(['restaurant_id', 'branch_id', 'consumed_at']);
             $table->index(['ingredient_id', 'consumed_at']);
             $table->index(['order_id']);
@@ -215,8 +213,6 @@ return new class extends Migration
             
             $table->uuid('tested_by');
             $table->timestamps();
-            
-            $table->foreign('ingredient_id')->references('id')->on('ingredients')->cascadeOnDelete();
             
             $table->index(['ingredient_id', 'test_date']);
         });
