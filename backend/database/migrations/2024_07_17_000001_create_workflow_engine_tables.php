@@ -72,7 +72,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->index(['tenant_id', 'module_type'], 'idx_83a9ad8e');
         });
 
@@ -210,7 +209,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('workflow_template_id')->references('id')->on('workflow_templates')->onDelete('restrict');
             $table->index(['tenant_id', 'status'], 'idx_a9a296b3');
         });
@@ -290,7 +288,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->index(['delegator_id', 'is_active'], 'idx_82cc8cc7');
             $table->index(['start_date', 'end_date'], 'idx_ae9231af');
         });

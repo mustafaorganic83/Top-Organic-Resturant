@@ -52,7 +52,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->index(['tenant_id', 'year', 'month'], 'idx_eb29367a');
             $table->index(['status', 'payment_date'], 'idx_f177260e');
         });
@@ -132,7 +131,6 @@ return new class extends Migration
             $table->json('metadata')->nullable();
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('payroll_run_id')->references('id')->on('payroll_runs')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
@@ -177,7 +175,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_payroll_id')->references('id')->on('employee_payrolls')->onDelete('cascade');
             $table->foreign('adjusted_by')->references('id')->on('users')->onDelete('cascade');
         });
@@ -203,7 +200,6 @@ return new class extends Migration
             $table->uuid('created_by')->nullable();
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
             $table->index(['employee_id', 'effective_date'], 'idx_ae2de48d');

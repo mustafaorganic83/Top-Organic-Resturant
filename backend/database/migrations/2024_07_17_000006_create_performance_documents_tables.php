@@ -23,7 +23,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
         });
 
         // KPI Categories
@@ -39,7 +38,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
         });
 
         // KPIs (Key Performance Indicators)
@@ -64,7 +62,6 @@ return new class extends Migration
             
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('kpi_category_id')->references('id')->on('kpi_categories')->onDelete('cascade');
             $table->foreign('evaluation_template_id')->references('id')->on('evaluation_templates')->onDelete('cascade');
         });
@@ -112,7 +109,6 @@ return new class extends Migration
             $table->json('metadata')->nullable();
             $table->timestamps();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('evaluator_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('evaluation_template_id')->references('id')->on('evaluation_templates')->onDelete('cascade');
@@ -165,7 +161,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             
             $table->index(['employee_id', 'document_type'], 'idx_144746d4');
@@ -199,7 +194,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('assigned_by')->references('id')->on('users')->onDelete('cascade');
             
@@ -226,7 +220,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
             
-            $table->foreign('tenant_id')->references('id')->on('tenants')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
             
